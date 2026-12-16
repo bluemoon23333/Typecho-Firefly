@@ -43,3 +43,5 @@ preset-morning.wav 为本项目编写的六秒合成示例曲《晨光》。
 可选跨页导航使用 Swup 4.9.2，其运行时代码包含 delegate-it 6.4.0 和 path-to-regexp 6.3.0，各按 MIT 许可发布。许可见 licenses/swup-MIT.txt、licenses/delegate-it-MIT.txt 和 licenses/path-to-regexp-MIT.txt。
 
 导航默认的两张 PNG Logo 来自 Firefly 6.17.0 的 src/assets/images/logo/。默认标签页和主屏幕图标来自 public/favicon/firefly-32.png。来源与许可见本文件开头及 LICENSE-Firefly.txt。
+
+评论表情选自 https://github.com/github/gemoji 的 db/emoji.json 和 https://github.com/kaomojikan/kaomoji-data 的 kaomoji.json，经筛选和重新分组，许可分别见 licenses/gemoji.txt 和 licenses/kaomoji-data.txt。随机头像由访客浏览器通过 https://t.alcy.cc/ 请求，主题包不含这些图片。

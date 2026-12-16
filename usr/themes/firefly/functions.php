@@ -430,6 +430,9 @@ function themeConfig($form)
     $sponsor = new Text('ffSponsorCid', null, '', '文章打赏按钮绑定的页面 CID', '选择已发布且使用打赏模板的页面。留空隐藏按钮。');
     $sponsor->addRule('regexp','请输入正整数','/^[1-9][0-9]{0,9}$/');
     $form->addInput($sponsor);
+    $defaultAvatar = new Text('ffCommentAvatar',null,'','默认评论头像','填写站内绝对路径（如 /usr/uploads/avatar.webp）或 HTTP(S) 图片地址。用于未选头像的评论，留空沿用 Typecho 默认头像。');
+    $defaultAvatar->addRule(static fn($value)=>trim((string)$value)==='' || ff_url($value)!=='','请输入有效的头像地址');
+    $form->addInput($defaultAvatar);
     $form->addInput(ff_select('ffCommentReplyMail',$toggle,'off','评论回复邮件','需要重新启用新版 FireflyCore，配置下方发件邮箱和服务器 PHP mail()。仅通知主动订阅的评论者，收到已公开的直接回复时发送。'));
     $sender = new Text('ffCommentMailFrom',null,'','回复通知 · 发件邮箱','例如 noreply@example.org。使用邮件服务器允许的地址，留空不发送。');
     $sender->addRule(static fn($v)=>is_string($v) && filter_var($v,FILTER_VALIDATE_EMAIL)!==false,'请填写有效的发件邮箱。');

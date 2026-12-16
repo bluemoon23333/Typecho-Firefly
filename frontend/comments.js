@@ -1,3 +1,5 @@
+import { bindAvatar } from './comment-avatars.js';
+import { expressions } from './expressions.js';
 import { replacePageUrl } from './page-url.js';
 
 const draftKey = 'ff:comment-draft';
@@ -23,11 +25,6 @@ function nativeDraft(form, mode) {
   } catch { /* The native form remains usable without browser storage. */ }
 }
 
-const expressions = {
-  emoji:'😀 😃 😄 😁 😆 😅 😂 🤣 😊 😇 🙂 🙃 😉 😌 😍 🥰 😘 😋 😜 🤪 🤗 🤭 😺 🤔 🙈 🤨 😐 😶 😏 😒 🙄 😔 😴 🤤 😷 🤧 🥵 🥶 🤯 🤠 🥳 😎 🤓 😲 🥺 😭 😱 😤 😡 🤫 👀 👋 🤝 🙏 👍 👏 💪 ✌️ 🙌 💯 ❤️ 🧡 💛 💚 💙 💜 💖 💔 🔥 ✨ 🎉 🎵 📚 ☕ 🍵 🍰 🍉 🌱 🌸 🌻 🌈 🌙 ⭐ 🐱 🐶 🐰 🦊 🐳'.split(' '),
-  faces:['(｡･ω･｡)ﾉ','( •̀ ω •́ )✧','(๑•̀ㅂ•́)و✧','(*´▽｀*)','(≧▽≦)','(づ｡◕‿‿◕｡)づ','(￣▽￣)~*','( • ̀ω•́ )b','ヾ(≧∇≦*)ゝ','(〃∀〃)','( ´ ▽ \x60 )ﾉ','(ง •̀_•́)ง','(=^･ω･^=)','ฅʕ•ᴥ•ʔฅ','(˘ω˘)💤','Σ(っ °Д °;)っ','(⊙_⊙)?','(・_・;)','(；´д｀)ゞ','(╥﹏╥)','ಥ_ಥ','(T_T)','(￣ヘ￣)','┐(´д｀)┌','(╯°□°)╯︵ ┻━┻','┬─┬ノ( º _ ºノ)'],
-};
-
 function setPicker(picker,open) {
   picker.querySelector('.comment-panel').hidden=!open;
   picker.querySelector('[data-picker-toggle]').setAttribute('aria-expanded',String(open));
@@ -41,10 +38,24 @@ function bindPickers(form,input,emoji) {
     });
   }
   const grid=emoji.querySelector('.emoji-grid');
-  const render=set=>{
+  const groups=emoji.querySelector('.expression-groups');
+  const render=(set,index=0)=>{
+    if (groups) {
+      const labels=(set==='emoji' ? groups.dataset.emojiGroups : groups.dataset.faceGroups).split('|');
+      if (set!==grid.dataset.kind) {
+        groups.replaceChildren(...labels.map((label,i)=>{
+          const button=document.createElement('button');
+          button.type='button';
+          button.textContent=label;
+          button.addEventListener('click',()=>render(set,i));
+          return button;
+        }));
+      }
+      [...groups.children].forEach((button,i)=>button.setAttribute('aria-pressed',String(i===index)));
+    }
     for (const tab of emoji.querySelectorAll('[data-set]')) tab.setAttribute('aria-pressed',String(tab.dataset.set===set));
     grid.dataset.kind=set;
-    grid.replaceChildren(...expressions[set].map(value=>{
+    grid.replaceChildren(...expressions[set][index].map(value=>{
       const button=document.createElement('button');
       button.type='button';
       button.textContent=value;
@@ -52,7 +63,9 @@ function bindPickers(form,input,emoji) {
     }));
     grid.scrollTop=0;
   };
-  render('emoji');
+  emoji.querySelector('[data-picker-toggle]').addEventListener('click',()=>{
+    if (!grid.dataset.kind) render('emoji');
+  });
   emoji.addEventListener('click',event=>{
     const button=event.target.closest('button');
     if (button?.dataset.set) render(button.dataset.set);
@@ -63,31 +76,7 @@ function bindPickers(form,input,emoji) {
     input.focus({preventScroll:true});
   });
 
-  const avatar=form.querySelector('[data-picker=avatar]');
-  if (!avatar) return;
-  const choice=form.elements.ff_avatar;
-  const buttons=[...avatar.querySelectorAll('[data-avatar]')];
-  const key='ff:avatar:'+form.closest('#comments').dataset.likeUrl;
-  const update=()=>{
-    const selected=buttons.find(button=>button.dataset.avatar===choice.value) || buttons[0];
-    choice.value=selected.dataset.avatar;
-    for (const button of buttons) button.setAttribute('aria-pressed',String(button===selected));
-    const name=form.elements.author?.value || form.dataset.author;
-    avatar.querySelector('[data-picker-toggle]').textContent=choice.value==='initial'
-      ? Array.from(name.trim())[0] || 'A' : choice.value ? selected.textContent : '👤';
-  };
-  try { choice.value=localStorage.getItem(key)||''; } catch { /* Optional preference. */ }
-  update();
-  form.elements.author?.addEventListener('input',update);
-  avatar.addEventListener('click',event=>{
-    const button=event.target.closest('[data-avatar]');
-    if (!button) return;
-    choice.value=button.dataset.avatar;
-    update();
-    try { localStorage.setItem(key,choice.value); } catch { /* Keep this form usable. */ }
-    setPicker(avatar,false);
-    avatar.querySelector('[data-picker-toggle]').focus();
-  });
+  bindAvatar(form,picker=>setPicker(picker,false));
 }
 
 async function likeComment(button,signal) {
@@ -163,6 +152,12 @@ function compose(form) {
 
 function fallbackAvatar(img) {
   if (!img.matches?.('.comment-author img.avatar')) return;
+  if (img.dataset.fallback) {
+    const fallback=img.dataset.fallback;
+    delete img.dataset.fallback;
+    img.src=fallback;
+    return;
+  }
   const initial = document.createElement('span');
   initial.className='avatar comment-initial';
   initial.setAttribute('aria-hidden','true');

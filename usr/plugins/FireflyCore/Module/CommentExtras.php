@@ -17,6 +17,7 @@ final class CommentExtras extends Widget
     public const ROUTE = 'firefly_comment_like';
     public const PATH = '/firefly/comment/like/';
     private const TABLE = 'table.firefly_comment_extras';
+    private const PICTURES = 'table.firefly_comment_avatars';
     private const AVATARS = ['initial'=>'','fox'=>'🦊','cat'=>'🐱','panda'=>'🐼','rabbit'=>'🐰',
         'bear'=>'🐻','penguin'=>'🐧','whale'=>'🐳','frog'=>'🐸','flower'=>'🌸','moon'=>'🌙','planet'=>'🪐','star'=>'⭐'];
 
@@ -28,6 +29,10 @@ final class CommentExtras extends Widget
             $table = $db->getAdapter()->quoteColumn($db->getPrefix().'firefly_comment_extras');
             $db->query("CREATE TABLE IF NOT EXISTS $table (coid BIGINT NOT NULL, actor VARCHAR(64) NOT NULL,
                 avatar VARCHAR(16) NULL, PRIMARY KEY (coid,actor))",Db::WRITE);
+            // Keep v1.0.2's short icon codes and voter rows untouched for rollbacks.
+            $pictures = $db->getAdapter()->quoteColumn($db->getPrefix().'firefly_comment_avatars');
+            $db->query("CREATE TABLE IF NOT EXISTS $pictures (coid BIGINT NOT NULL PRIMARY KEY,
+                url VARCHAR(255) NOT NULL)",Db::WRITE);
             return true;
         } catch (\Throwable $e) {
             error_log('FireflyCore: comment extras unavailable. Check CREATE TABLE permission.');
@@ -35,13 +40,23 @@ final class CommentExtras extends Widget
         }
     }
 
+    private static function isPicture(string $url): bool
+    {
+        // Only accept stable URLs from the square avatar pool, never a redirect or arbitrary origin.
+        return (bool)preg_match('~\Ahttps://t\.alcy\.cc/pic/tx/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,159}\.webp\?w=96\z~',$url);
+    }
+
     public static function submitted($comment): void
     {
         if (Options::alloc()->theme!=='firefly' || $comment->type!=='comment') return;
         $avatar = Request::getInstance()->get('ff_avatar');
-        if (!is_string($avatar) || !isset(self::AVATARS[$avatar])) return;
+        if (!is_string($avatar) || (!isset(self::AVATARS[$avatar]) && !self::isPicture($avatar))) return;
         try {
             $db = Db::get();
+            if (self::isPicture($avatar)) {
+                $db->query($db->insert(self::PICTURES)->rows(['coid'=>(int)$comment->coid,'url'=>$avatar]));
+                return;
+            }
             $db->query($db->insert(self::TABLE)->rows(['coid'=>(int)$comment->coid,'actor'=>'avatar','avatar'=>$avatar]));
         } catch (\Throwable $e) {
             error_log('FireflyCore: cannot save comment avatar.');
@@ -53,6 +68,7 @@ final class CommentExtras extends Widget
         try {
             $db = Db::get();
             $db->query($db->delete(self::TABLE)->where('coid = ?',(int)$row['coid']));
+            $db->query($db->delete(self::PICTURES)->where('coid = ?',(int)$row['coid']));
         } catch (\Throwable $e) {
             error_log('FireflyCore: cannot remove comment extras.');
         }
@@ -90,7 +106,19 @@ final class CommentExtras extends Widget
             $rows = $db->fetchAll("SELECT x.coid, MAX(x.avatar) AS avatar, COUNT(*)-COUNT(x.avatar) AS likes,
                 MAX(CASE WHEN x.actor='$actor' THEN 1 ELSE 0 END) AS liked
                 FROM $table x INNER JOIN $comments c ON c.coid=x.coid WHERE c.cid=$cid GROUP BY x.coid");
-            return ['items'=>array_column($rows,null,'coid'),'avatars'=>self::AVATARS,
+            $items = array_column($rows,null,'coid');
+            $pictures = $db->getAdapter()->quoteColumn($db->getPrefix().'firefly_comment_avatars');
+            try {
+                $photos = $db->fetchAll("SELECT a.coid, a.url FROM $pictures a
+                    INNER JOIN $comments c ON c.coid=a.coid WHERE c.cid=$cid");
+                foreach ($photos as $photo) {
+                    if (self::isPicture($photo['url'])) $items[$photo['coid']]['picture'] = $photo['url'];
+                }
+            } catch (\Throwable $e) {
+                // Existing installations keep their likes and icons until the plugin is reactivated.
+                $photos = null;
+            }
+            return ['items'=>$items,'avatars'=>self::AVATARS,'pictures'=>$photos!==null,
                 'url'=>Router::url(self::ROUTE,[],Options::alloc()->index),'token'=>self::token($cid)];
         } catch (\Throwable $e) {
             return [];

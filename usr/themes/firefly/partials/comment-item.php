@@ -9,6 +9,7 @@ if (!function_exists('threadedComments')) {
         $id = (int)$comment->coid;
         $item = $extras['items'][$id] ?? [];
         $avatar = $item['avatar'] ?? '';
+        $picture = $item['picture'] ?? $options->ffDefaultAvatar;
         $owner = $comment->authorId && $comment->authorId==$comment->ownerId;
         $approved = $comment->status==='approved';
         $replies = count(array_filter($comment->children,static fn($row)=>$row['status']==='approved'));
@@ -19,6 +20,8 @@ if (!function_exists('threadedComments')) {
     <div class="comment-author">
         <?php if (isset($extras['avatars'][$avatar])): ?>
         <span class="avatar comment-initial" aria-hidden="true"><?= ff_e($avatar==='initial' ? mb_substr(trim($comment->author),0,1) : $extras['avatars'][$avatar]) ?></span>
+        <?php elseif ($picture!==''): ?>
+        <img class="avatar" src="<?= ff_e($picture) ?>" alt="<?= ff_e($comment->author) ?>" width="48" height="48" loading="lazy" referrerpolicy="no-referrer"<?php if (isset($item['picture']) && $options->ffDefaultAvatar!==''): ?> data-fallback="<?= ff_e($options->ffDefaultAvatar) ?>"<?php endif; ?>>
         <?php else: $comment->gravatar($options->avatarSize,$options->defaultAvatar,$options->avatarHighRes); endif; ?>
         <cite class="fn"><?php $options->beforeAuthor(); $comment->author(); $options->afterAuthor(); ?></cite>
         <?php if ($owner): ?><small class="comment-owner"><?= ff_e(ff_t('commentOwner')) ?></small><?php endif; ?>

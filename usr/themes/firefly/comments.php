@@ -14,6 +14,7 @@ require_once __DIR__.'/partials/comment-item.php';
 $loadExtras = ff_capabilities()['commentExtras'] ?? null;
 $extras = $loadExtras && \FireflyTheme\Cover::published($this)
     ? $loadExtras((int)$this->cid) : [];
+$defaultAvatar = ff_url(ff_opt('ffCommentAvatar'));
 $partialComments = \FireflyTheme\PageNavigation::enabled($this);
 $commentToken = $partialComments && $this->allow('comment') && $this->options->commentsAntiSpam
     ? \Widget\Security::alloc()->getToken(\Typecho\Request::getInstance()->getRequestUrl()) : '';
@@ -33,17 +34,26 @@ $commentToken = $partialComments && $this->allow('comment') && $this->options->c
       data-error="<?= ff_e(ff_t('commentUnconfirmed')) ?>">
 <div class="comment-identity">
 <?php if ($extras): ?>
-<div data-picker="avatar" hidden>
+<div data-picker="avatar" data-default-avatar="<?= ff_e($defaultAvatar) ?>" hidden>
 <input type="hidden" name="ff_avatar" value="">
 <button class="avatar-toggle" type="button" data-picker-toggle aria-expanded="false" aria-label="<?= ff_e(ff_t('commentAvatar')) ?>" title="<?= ff_e(ff_t('commentAvatar')) ?>"></button>
 <div class="comment-panel avatar-panel" hidden>
-<button type="button" data-avatar=""><?= ff_e(ff_t('commentDefault')) ?></button>
+<button type="button" data-avatar=""><?php if ($defaultAvatar): ?><img src="<?= ff_e($defaultAvatar) ?>" loading="lazy" width="24" height="24" alt="" referrerpolicy="no-referrer"><?php endif; ?><?= ff_e(ff_t('commentDefault')) ?></button>
 <button type="button" data-avatar="initial"><?= ff_e(ff_t('commentInitial')) ?></button>
+<?php if (!empty($extras['pictures'])): ?>
+<div class="avatar-batch">
+    <span data-batch-label aria-live="polite"><?= ff_e(ff_t('commentRandom')) ?></span>
+    <button type="button" data-avatar-refresh data-label="<?= ff_e(ff_t('commentRefresh')) ?>"><?= ff_e(ff_t('commentRefresh')) ?></button>
+</div>
+<div class="avatar-pictures" data-pictures data-loading="<?= ff_e(ff_t('commentLoading')) ?>" data-error="<?= ff_e(ff_t('commentUnavailable')) ?>" data-label="<?= ff_e(ff_t('commentRandom')) ?>"></div>
+<?php endif; ?>
 <?php foreach ($extras['avatars'] as $key=>$symbol): if (!$symbol) continue; ?>
 <button type="button" data-avatar="<?= ff_e($key) ?>"><?= ff_e($symbol) ?></button>
 <?php endforeach; ?>
 </div>
 </div>
+<?php elseif ($defaultAvatar): ?>
+<img class="avatar-toggle" src="<?= ff_e($defaultAvatar) ?>" alt="" width="48" height="48" referrerpolicy="no-referrer">
 <?php endif; ?>
 <?php if ($this->user->hasLogin()): ?>
 <p><a href="<?= ff_e($this->options->profileUrl) ?>"><?= ff_e($this->user->screenName) ?></a> · <a href="<?= ff_e($this->options->logoutUrl) ?>"><?= ff_e(ff_t('commentSignOut')) ?></a></p>
@@ -67,6 +77,7 @@ $commentToken = $partialComments && $this->allow('comment') && $this->options->c
 <button type="button" data-picker-toggle aria-expanded="false" aria-label="<?= ff_e(ff_t('commentEmoji')) ?>" title="<?= ff_e(ff_t('commentEmoji')) ?>"><?= \FireflyTheme\BannerIcons::render('mdi:emoticon-outline') ?></button>
 <div class="comment-panel emoji-panel" hidden>
 <div class="emoji-tabs"><button type="button" aria-pressed="true" data-set="emoji">Emoji</button><button type="button" aria-pressed="false" data-set="faces"><?= ff_e(ff_t('commentKaomoji')) ?></button></div>
+<div class="expression-groups" data-emoji-groups="<?= ff_e(ff_t('commentEmojiGroups')) ?>" data-face-groups="<?= ff_e(ff_t('commentFaceGroups')) ?>"></div>
 <div class="emoji-grid"></div></div></div>
 <div class="comment-send"><button type="button" data-preview-toggle data-edit="<?= ff_e(ff_t('commentEdit')) ?>" data-preview="<?= ff_e(ff_t('commentPreview')) ?>" aria-pressed="false" hidden><?= ff_e(ff_t('commentPreview')) ?></button>
 <button class="submit" type="submit"><?= ff_e(ff_t('commentSubmit')) ?></button></div></div>
@@ -74,5 +85,5 @@ $commentToken = $partialComments && $this->allow('comment') && $this->options->c
 <?php if ($this->options->commentsAntiSpam): ?><noscript><?= ff_e(ff_t('commentNeedsScript')) ?></noscript><?php endif; ?>
 </form></div>
 <?php else: ?><p><?= ff_e(ff_t('commentsClosed')) ?></p><?php endif; ?>
-<?php if ($comments->have()): $comments->listComments(['ffExtras'=>$extras,'avatarSize'=>48,'dateFormat'=>'Y-m-d','replyWord'=>ff_e(ff_t('commentReply'))]); $comments->pageNav(); elseif ($this->allow('comment')): ?><p class="comment-empty"><?= ff_e(ff_t('commentEmpty')) ?></p><?php endif; ?>
+<?php if ($comments->have()): $comments->listComments(['ffExtras'=>$extras,'ffDefaultAvatar'=>$defaultAvatar,'avatarSize'=>48,'dateFormat'=>'Y-m-d','replyWord'=>ff_e(ff_t('commentReply'))]); $comments->pageNav(); elseif ($this->allow('comment')): ?><p class="comment-empty"><?= ff_e(ff_t('commentEmpty')) ?></p><?php endif; ?>
 </section>
