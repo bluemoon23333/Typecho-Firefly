@@ -263,6 +263,7 @@ function themeConfig($form)
         }
         $destination = \FireflyTheme\Navigation::page($role);
         $hint = $destination ? '当前目标：'.ff_e($destination['title']) : '当前没有公开目标。请在独立页面中选择相应模板并发布，或在这里绑定已有页面。';
+        if ($role==='rss') $hint .= ' 发布「RSS 订阅」模板页后，默认横幅、资料卡和页脚的 RSS 入口会打开此页。阅读器仍使用 Typecho 的订阅源。';
         $form->addInput(ff_select($key,$choices,'0','Firefly 页面绑定 · '.ff_t($role),$hint));
     }
     $form->addInput(new Text('ffBannerTitle', null, '', '横幅标题', '留空时显示站名。'));

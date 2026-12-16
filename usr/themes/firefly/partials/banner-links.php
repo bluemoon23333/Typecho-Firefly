@@ -3,7 +3,7 @@ if (!defined('__TYPECHO_ROOT_DIR__')) exit;
 $config = trim(ff_opt('ffBannerLinks'));
 $links = \FireflyTheme\Wallpaper::iconLinks($config);
 if ($config==='' || $links===null): ?>
-<a class="hero-feed" href="<?= ff_e($this->options->feedUrl) ?>">RSS ↗</a>
+<a class="hero-feed" href="<?= ff_e(\FireflyTheme\Navigation::rssUrl()) ?>">RSS ↗</a>
 <?php return; endif; ?>
 <?php if (!$links) return; ?>
 <div class="banner-links">

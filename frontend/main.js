@@ -169,17 +169,32 @@ function mountPage({scrollToInitialAnchor = true, categoryScrollLeft = 0, routeG
     enhanceComments(page);
   }
   for (const controls of document.querySelectorAll('[data-feed-copy]')) {
-    if (!navigator.clipboard) continue;
     const button = controls.querySelector('[data-copy-link]');
     const status = controls.querySelector('[data-copy-status]');
+    const label = button.textContent;
+    let timer;
+    function reset() {
+      clearTimeout(timer);
+      button.classList.remove('is-copied');
+      button.textContent = label;
+      status.textContent = '';
+    }
+    page.dispose(reset);
     button.hidden = false;
     page.listen(button,'click',async () => {
+      reset();
       try {
         await navigator.clipboard.writeText(button.dataset.copyLink);
+        if (page.signal.aborted) return;
+        button.classList.add('is-copied');
+        button.textContent = button.dataset.success;
         status.textContent = status.dataset.copied;
+        timer = setTimeout(reset,2000);
       } catch {
+        if (page.signal.aborted) return;
         status.textContent = status.dataset.failed;
         controls.querySelector('a').focus();
+        window.getSelection()?.selectAllChildren(controls.querySelector('code'));
       }
     });
   }

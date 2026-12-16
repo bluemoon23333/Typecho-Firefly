@@ -13,7 +13,7 @@ $changes = array_intersect(array_column($plan,'status'),['create','reuse']);
 <?php endif; ?>
 <details class="typecho-option" data-ff-navigation-setup>
     <summary>预览导航页面初始化<?php if ($changes): ?>（<?= count($changes) ?> 项待确认）<?php endif; ?></summary>
-    <p>检查八个页面用途。新页面使用空白模板，关于正文、友链和打赏资料可以在后台继续填写。</p>
+    <p>请核对各页面的用途。新页面使用空白模板，关于正文、友链和打赏资料可以在后台继续填写。</p>
     <table class="typecho-list-table">
         <thead><tr><th scope="col">用途</th><th scope="col">操作</th><th scope="col">页面</th></tr></thead>
         <tbody>

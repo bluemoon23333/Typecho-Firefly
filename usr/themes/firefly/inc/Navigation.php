@@ -10,6 +10,7 @@ final class Navigation
         'categories'=>['categories.php','navArticles','material-symbols:folder-open-rounded'],
         'tags'=>['tags.php','navArticles','material-symbols:tag-rounded'],
         'series'=>['series.php','navArticles','material-symbols:layers'],
+        'rss'=>['rss.php','navArticles','material-symbols:rss-feed'],
         'friends'=>['friends.php','navSocial','material-symbols:link-2-rounded'],
         'guestbook'=>['guestbook.php','navSocial','material-symbols:chat'],
         'sponsor'=>['sponsor.php','navAbout','material-symbols:favorite'],
@@ -217,6 +218,11 @@ final class Navigation
         if (isset($item['layoutIcon'])) return ff_layout_icon($item['layoutIcon']);
         $icon = trim($item['icon'] ?? '');
         return $icon==='' ? '' : BannerIcons::render($icon);
+    }
+
+    public static function rssUrl(): string
+    {
+        return self::page('rss')['permalink'] ?? \Widget\Options::alloc()->feedUrl;
     }
 
     public static function aboutUrl(): string

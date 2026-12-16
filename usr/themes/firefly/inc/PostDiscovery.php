@@ -21,8 +21,7 @@ final class PostDiscovery
     {
         $query = self::posts(['table.contents.cid','table.contents.type','table.contents.slug','table.contents.title',
             'table.contents.created','table.contents.modified','table.contents.authorId','table.contents.parent','table.contents.status',
-            'summary.str_value AS excerptText'])
-            ->join('table.fields AS summary', "summary.cid = table.contents.cid AND summary.name = 'ff_excerpt'", Db::LEFT_JOIN)
+            'table.contents.text'])
             ->where('table.contents.allowFeed = ?', 1);
         if (!empty(ff_capabilities()['pinned'])) {
             $query->join('table.fields AS pin', "pin.cid = table.contents.cid AND pin.name = 'ff_pinned' AND pin.str_value = '1'", Db::LEFT_JOIN)

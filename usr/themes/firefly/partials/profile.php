@@ -16,7 +16,7 @@ $links = \FireflyTheme\Wallpaper::iconLinks($source);
 $customCount = count($links ?? []);
 if ($preset && ($source==='' || $links===null)) {
     $links = [];
-    foreach (['RSS'=>[$this->options->feedUrl,'fa7-solid:rss'],
+    foreach (['RSS'=>[\FireflyTheme\Navigation::rssUrl(),'fa7-solid:rss'],
              'Atom'=>[$this->options->feedAtomUrl,'fa7-solid:atom']] as $name=>[$url,$icon]) {
         if ($url) {
             $links[] = ['name'=>$name,'url'=>$url,'icon'=>$icon,'showName'=>false,'feed'=>true];
@@ -30,7 +30,7 @@ if ($preset && ($source==='' || $links===null)) {
 <?php if ($about!==''): ?><span aria-hidden="true"><?= \FireflyTheme\BannerIcons::render('fa7-regular:address-card') ?></span></a><?php endif; ?>
 <?php if ($showTitle): ?><h2><?= ff_e(ff_opt('ffProfile',$this->options->title)) ?></h2><?php endif; ?>
 <?php if ($bio!==''): ?><p><?= nl2br(ff_e($bio)) ?></p><?php endif; ?>
-<?php if (!$preset && ($source==='' || $links===null)): ?><a class="chip" href="<?= ff_e($this->options->feedUrl) ?>">RSS ↗</a>
+<?php if (!$preset && ($source==='' || $links===null)): ?><a class="chip" href="<?= ff_e(\FireflyTheme\Navigation::rssUrl()) ?>">RSS ↗</a>
 <?php elseif ($links): ?><div class="profile-links">
 <?php foreach ($links as $link):
     $url = $link['url'];

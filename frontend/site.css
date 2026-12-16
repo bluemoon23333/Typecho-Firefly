@@ -1099,7 +1099,7 @@ html:has(.share-dialog:modal) { overflow: hidden; }
 .ff-outdated p { font-size: .8rem; }
 .ff-page-primary { background: var(--primary); color: #fff; font-weight: 600; }
 .ff-page-primary:hover { background: var(--btn-content); color: #fff; }
-.ff-feed-page { display: grid; gap: 1.5rem; }
+.ff-feed-page { display: grid; grid-template-columns: minmax(0,1fr); gap: 1.5rem; overflow-wrap: anywhere; container-type: inline-size; }
 .ff-feed-page :is(h1,h2,p,ul) { margin: 0; }
 .ff-feed-hero { padding: 2rem; text-align: center; }
 .ff-feed-hero h1 { color: var(--primary); font-size: 1.875rem; line-height: 2.25rem; margin: 1rem 0 .75rem; }
@@ -1112,29 +1112,36 @@ html:has(.share-dialog:modal) { overflow: hidden; }
 .ff-feed-link-heading p,.ff-feed-copy { font-size: .875rem; color: var(--subtle); }
 .ff-feed-link-heading .ff-feed-icon { flex: none; width: 3rem; height: 3rem; border-radius: .75rem; }
 .ff-feed-link-heading .layout-icon { width: 1.25rem; height: 1.25rem; }
-.ff-feed-copy { min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; }
+.ff-feed-copy { min-width: 0; display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: .5rem .75rem; }
 .ff-feed-copy a { min-width: 0; padding: .5rem .75rem; border: 1px solid var(--line-divider); border-radius: .5rem; color: inherit; }
-.ff-feed-copy button { flex: none; padding: .5rem 1rem; white-space: nowrap; }
-.ff-feed-copy [data-copy-status] { flex-basis: 100%; }
-.ff-feed-copy [data-copy-status]:empty { position: absolute; width: 1px; height: 1px; overflow: hidden; }
-@media (max-width:639px) {
-  .ff-feed-copy { flex-direction: column; align-items: stretch; }
+.ff-feed-copy code { user-select: all; white-space: normal; font-size: .8125rem; }
+.ff-feed-copy a:hover { border-color: var(--primary); color: var(--btn-content); }
+.ff-feed-copy button { padding: .5rem 1rem; min-width: 6rem; transition: background-color .16s; }
+.ff-feed-copy button.is-copied { background: #18864b; }
+.ff-feed-copy [data-copy-status] { grid-column: 1 / -1; }
+.ff-feed-copy :is([data-copy-status]:empty,.is-copied + [data-copy-status]) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+@container (width < 32rem) {
+  .ff-feed-copy { grid-template-columns: minmax(0,1fr); }
 }
-@media (min-width:768px) {
+@container (min-width: 40rem) {
   .ff-feed-subscribe { flex-direction: row; align-items: center; justify-content: space-between; }
   .ff-feed-link-heading { max-width: 50%; }
 }
 .ff-feed-preview,.ff-feed-help { padding: 1.5rem; }
 .ff-feed-page :is(.ff-feed-preview,.ff-feed-help) h2 { display: flex; align-items: center; gap: .5rem; margin-bottom: 1rem; font-size: 1.25rem; line-height: 1.75rem; }
 .ff-feed-page :is(.ff-feed-preview,.ff-feed-help) h2 svg { flex: none; width: 1.25rem; height: 1.25rem; color: var(--primary); }
-.ff-feed-preview h3 { font-size: 1.125rem; line-height: 1.75rem; margin-bottom: .5rem; }
-.ff-feed-preview article { border: 1px solid var(--line-divider); padding: 1rem; border-radius: .75rem; }
+.ff-feed-preview h3 { font-size: 1.125rem; line-height: 1.75rem; margin: 0 0 .5rem; }
+.ff-feed-preview h3 a { color: inherit; }
+.ff-feed-preview h3 a::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+.ff-feed-preview article { position: relative; background: color-mix(in srgb,var(--card-bg) 55%,transparent); border: 1px solid var(--line-divider); padding: 1rem; border-radius: .75rem; }
 .ff-feed-preview article + article { margin-top: 1rem; }
-.ff-feed-preview article:hover { border-color: var(--primary); }
+.ff-feed-preview article:is(:hover,:focus-within) { border-color: var(--primary); }
+.ff-feed-preview article:is(:hover,:focus-within) h3 { color: var(--primary); }
 .ff-feed-page .ff-feed-preview article p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; margin-bottom: .75rem; color: var(--subtle); }
 .ff-feed-preview time { display: block; color: var(--subtle); font-size: .875rem; line-height: 1.25rem; }
 .ff-feed-help :is(p,ul) { color: var(--subtle); }
 .ff-feed-help ul { margin: .75rem 0; padding-inline-start: 1.5rem; }
+.ff-feed-help li + li { margin-top: .25rem; }
 .ff-feed-help p:last-child { font-size: .875rem; }
 [data-toc] a::before { content: attr(data-badge); display: grid; place-items: center; width: 1.35rem; height: 1.35rem; flex: none; color: var(--btn-content); font-size: .68rem; font-weight: 700; line-height: 1; border-radius: .5rem; background: var(--toc-badge-bg); }
 .immersive-toc { display: none; }

@@ -10,7 +10,7 @@ if ($markup!=='') {
 $links = \FireflyTheme\SiteChrome::links(ff_opt('ffFooterLinks')) ?? [];
 $owner = ff_opt('ffFooterOwner',ff_opt('ffProfile',$this->options->title));
 $syndication = ff_opt('ffFooterFeeds','on')==='on'
-    ? ['RSS'=>$this->options->feedUrl,'Atom'=>$this->options->feedAtomUrl] : [];
+    ? ['RSS'=>\FireflyTheme\Navigation::rssUrl(),'Atom'=>$this->options->feedAtomUrl] : [];
 $sitemap = ff_capabilities()['sitemap'] ?? '';
 if ($sitemap && !in_array($sitemap,array_column($links,'url'),true)) $syndication[ff_t('siteMap')] = $sitemap;
 ?>

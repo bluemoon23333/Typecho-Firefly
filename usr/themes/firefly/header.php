@@ -35,6 +35,9 @@ if (\FireflyTheme\ShareMetadata::indexable($this) && ($directoryDescription = Pa
 }
 $keywords = trim(ff_opt('ffSiteKeywords'));
 if ($home && $keywords!=='') $headerOptions['keywords'] = ff_e($keywords);
+// A subscription page advertises the site's articles, not its own comments.
+$feedPage = $this->is('page') && !$this->hidden && in_array($this->template,['rss.php','atom.php'],true);
+if ($feedPage) $headerOptions += ['rss2'=>'','rss1'=>'','atom'=>''];
 $headerOptions = http_build_query($headerOptions);
 $noSocial = $headerOptions==='' ? 'social=0' : 'social=0&'.$headerOptions;
 $subtitle = trim(ff_opt('ffSiteSubtitle'));
@@ -126,6 +129,10 @@ $presentation .= \FireflyTheme\SiteChrome::fontStyles();
     $existingSchemaTypes = \FireflyTheme\ShareMetadata::existingTypes($existingSchemas);
     require __DIR__.'/partials/share-metadata.php';
 else: $this->header($headerOptions); endif; ?>
+<?php if ($feedPage): ?>
+<link rel="alternate" type="application/rss+xml" title="<?= ff_e($site->title) ?> RSS 2.0" href="<?= ff_e($site->feedUrl) ?>">
+<link rel="alternate" type="application/atom+xml" title="<?= ff_e($site->title) ?> Atom" href="<?= ff_e($site->feedAtomUrl) ?>">
+<?php endif; ?>
 <?php if ($partial): ?><meta data-ff-page-head="end" content=""><?php endif; ?>
 </head>
 <body id="ff-page-top" tabindex="-1" class="<?= $home ? 'is-home' : 'is-inner' ?>" data-sidebar="<?= ff_e(ff_opt('ffSidebar','both')) ?>"

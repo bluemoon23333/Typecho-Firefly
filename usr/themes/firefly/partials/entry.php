@@ -123,4 +123,4 @@ if ($hasDirectoryData && $this->template === 'friends.php' && trim($bodyHtml) !=
 <?php endif; endif; ?>
 <?php if ($this->is('post') && !$this->hidden && $this->type === 'post' && $this->status === 'publish'
     && (string)$this->password === '' && $this->created < $this->options->time) $this->need('partials/post-discovery.php'); ?>
-<?php if (!$this->hidden && !$taxonomy && !($this->is('page') && in_array($this->template,['timeline.php','series.php'],true))): $this->need('comments.php'); endif; ?>
+<?php if (!$this->hidden && !$taxonomy && !$standalonePanel): $this->need('comments.php'); endif; ?>
