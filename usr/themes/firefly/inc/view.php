@@ -4,6 +4,7 @@ if (!defined('__TYPECHO_ROOT_DIR__')) exit;
 use Widget\Options;
 require_once __DIR__.'/AppearancePreset.php';
 require_once __DIR__.'/Pages.php';
+require_once __DIR__.'/CommentAvatars.php';
 require_once __DIR__.'/Music.php';
 require_once __DIR__.'/Navigation.php';
 require_once __DIR__.'/Wallpaper.php';

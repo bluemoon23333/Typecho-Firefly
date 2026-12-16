@@ -10,6 +10,7 @@ if (!function_exists('threadedComments')) {
         $item = $extras['items'][$id] ?? [];
         $avatar = $item['avatar'] ?? '';
         $picture = $item['picture'] ?? $options->ffDefaultAvatar;
+        if (!$avatar && $picture==='' && !\Widget\Options::alloc()->commentsAvatar) $avatar='initial';
         $owner = $comment->authorId && $comment->authorId==$comment->ownerId;
         $approved = $comment->status==='approved';
         $replies = count(array_filter($comment->children,static fn($row)=>$row['status']==='approved'));
@@ -18,7 +19,7 @@ if (!function_exists('threadedComments')) {
 <li id="<?php $comment->theId(); ?>" class="comment-body <?= $comment->levels ? 'comment-child' : 'comment-parent' ?><?= $owner ? ' comment-by-author' : ($comment->authorId ? ' comment-by-user' : '') ?>">
 <div class="comment-main">
     <div class="comment-author">
-        <?php if (isset($extras['avatars'][$avatar])): ?>
+        <?php if ($avatar==='initial' || isset($extras['avatars'][$avatar])): ?>
         <span class="avatar comment-initial" aria-hidden="true"><?= ff_e($avatar==='initial' ? mb_substr(trim($comment->author),0,1) : $extras['avatars'][$avatar]) ?></span>
         <?php elseif ($picture!==''): ?>
         <img class="avatar" src="<?= ff_e($picture) ?>" alt="<?= ff_e($comment->author) ?>" width="48" height="48" loading="lazy" referrerpolicy="no-referrer"<?php if (isset($item['picture']) && $options->ffDefaultAvatar!==''): ?> data-fallback="<?= ff_e($options->ffDefaultAvatar) ?>"<?php endif; ?>>

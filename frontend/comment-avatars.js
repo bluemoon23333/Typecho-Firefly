@@ -1,53 +1,64 @@
-// The JSON endpoint returns stable, sized /pic/tx/ URLs in one request.
-const endpoint='https://t.alcy.cc/json?tx=6&w=96';
-const cacheKey='ff:comment-pictures:96';
-const cooldown=30000;
+// Keep one cache and one in-flight request across comment refreshes and partial navigation.
 const lifetime=30*60*1000;
-const valid=url=>typeof url==='string' && /^https:\/\/t\.alcy\.cc\/pic\/tx\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,159}\.webp\?w=96$/.test(url);
-let cache={requested:0,received:0,links:[]};
-let pending;
+const picture=/^https:\/\/t\.alcy\.cc\/pic\/tx\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,159}\.webp\?w=([1-9][0-9]{1,2})$/;
+let activePool;
 
-function readCache() {
-  try {
-    const saved=JSON.parse(localStorage.getItem(cacheKey));
-    if (saved?.requested>=cache.requested && saved.requested<=Date.now() && Array.isArray(saved.links)) {
-      cache={requested:saved.requested,received:Number(saved.received)||0,links:saved.links.filter(valid).slice(0,6)};
-    }
-  } catch { /* The in-memory cache still limits requests when storage is disabled. */ }
-  return cache;
-}
+function avatarPool(pictures) {
+  const count=Number(pictures.dataset.count || 6);
+  const width=Number(pictures.dataset.width || 96);
+  const cooldown=Number(pictures.dataset.cooldown || 30)*1000;
+  const endpoint='https://t.alcy.cc/json?tx='+count+'&w='+width;
+  const cacheKey='ff:comment-pictures:'+width+':'+count;
+  if (activePool?.endpoint===endpoint && activePool.cooldown===cooldown) return activePool;
+  const valid=url=>typeof url==='string' && Number(picture.exec(url)?.[1])===width;
+  let cache={requested:0,received:0,links:[]};
+  let pending;
 
-function saveCache(next) {
-  cache=next;
-  try { localStorage.setItem(cacheKey,JSON.stringify(next)); } catch { /* Optional cache. */ }
-}
-
-function batch(refresh) {
-  if (pending) return pending;
-  const saved=readCache();
-  const now=Date.now();
-  if (now-saved.requested<cooldown || (!refresh && now-saved.received<lifetime && saved.links.length)) {
-    return Promise.resolve(saved.links);
+  function readCache() {
+    try {
+      const saved=JSON.parse(localStorage.getItem(cacheKey));
+      if (saved?.requested>=cache.requested && saved.requested<=Date.now() && Array.isArray(saved.links)) {
+        cache={requested:saved.requested,received:Number(saved.received)||0,links:saved.links.filter(valid).slice(0,count)};
+      }
+    } catch { /* The in-memory cache still limits requests when storage is disabled. */ }
+    return cache;
   }
-  // Reserve the cooldown before the request so closing/reopening or a failed request cannot bypass it.
-  saveCache({...saved,requested:now});
-  const controller=new AbortController();
-  const timer=setTimeout(()=>controller.abort(),8000);
-  pending=fetch(endpoint,{credentials:'omit',referrerPolicy:'no-referrer',redirect:'error',cache:'no-store',signal:controller.signal})
-    .then(async response=>{
-      if (!response.ok) throw new Error();
-      const result=await response.json();
-      const urls=result.links ?? result.data?.map(item=>item.link);
-      if (result.category!=='tx' || !Array.isArray(urls)) throw new Error();
-      const links=[...new Set(urls.filter(valid))].slice(0,6);
-      if (!links.length) throw new Error();
-      saveCache({requested:now,received:Date.now(),links});
-      return links;
-    }).finally(()=>{
-      pending=null;
-      clearTimeout(timer);
-    });
-  return pending;
+
+  function saveCache(next) {
+    cache=next;
+    try { localStorage.setItem(cacheKey,JSON.stringify(next)); } catch { /* Optional cache. */ }
+  }
+
+  function batch(refresh) {
+    if (pending) return pending;
+    const saved=readCache();
+    const now=Date.now();
+    if (now-saved.requested<cooldown || (!refresh && now-saved.received<lifetime && saved.links.length)) {
+      return Promise.resolve(saved.links);
+    }
+    // Reserve the cooldown before the request so closing/reopening or a failed request cannot bypass it.
+    saveCache({...saved,requested:now});
+    const controller=new AbortController();
+    const timer=setTimeout(()=>controller.abort(),8000);
+    pending=fetch(endpoint,{credentials:'omit',referrerPolicy:'no-referrer',redirect:'error',cache:'no-store',signal:controller.signal})
+      .then(async response=>{
+        if (!response.ok) throw new Error();
+        const result=await response.json();
+        const urls=result.links ?? (Array.isArray(result.data)
+          ? result.data.map(item=>item?.link) : [result.data?.link]);
+        if (result.category!=='tx' || !Array.isArray(urls)) throw new Error();
+        const links=[...new Set(urls.filter(valid))].slice(0,count);
+        if (!links.length) throw new Error();
+        saveCache({requested:now,received:Date.now(),links});
+        return links;
+      }).finally(()=>{
+        pending=null;
+        clearTimeout(timer);
+      });
+    return pending;
+  }
+  activePool={endpoint,cooldown,batch,remaining:()=>Math.ceil((cache.requested+cooldown-Date.now())/1000)};
+  return activePool;
 }
 
 function image(url,onError) {
@@ -69,25 +80,26 @@ export function bindAvatar(form,close) {
   const pictures=picker.querySelector('[data-pictures]');
   const key='ff:avatar:'+form.closest('#comments').dataset.likeUrl;
   const fallback=picker.dataset.defaultAvatar;
+  const placeholder=toggle.firstElementChild;
+  const reset=()=>toggle.replaceChildren(...(placeholder?[placeholder]:[]));
   const update=()=>{
     const buttons=[...picker.querySelectorAll('[data-avatar]')];
-    const selected=buttons.find(button=>button.dataset.avatar===choice.value);
-    const remote=pictures && valid(choice.value);
-    if (!selected && !remote) choice.value='';
+    const remote=pictures && picture.test(choice.value);
+    if (remote) choice.value=choice.value.replace(/\d+$/,pictures.dataset.width || '96');
+    else if (choice.value!=='initial') choice.value='';
     for (const button of buttons) button.setAttribute('aria-pressed',String(button.dataset.avatar===choice.value));
     const url=remote?choice.value:!choice.value && fallback;
     if (url) {
       const img=image(url,()=>{
         if (img.parentNode!==toggle) return;
-        if (fallback && url!==fallback) toggle.replaceChildren(image(fallback,()=>{toggle.textContent='👤';}));
-        else toggle.textContent='👤';
+        if (fallback && url!==fallback) toggle.replaceChildren(image(fallback,reset));
+        else reset();
       });
       toggle.replaceChildren(img);
-    } else {
+    } else if (choice.value==='initial') {
       const name=form.elements.author?.value || form.dataset.author;
-      toggle.textContent=choice.value==='initial' ? Array.from(name.trim())[0] || 'A'
-        : choice.value ? selected.textContent : '👤';
-    }
+      toggle.textContent=Array.from(name.trim())[0] || 'A';
+    } else reset();
   };
   try { choice.value=localStorage.getItem(key)||''; } catch { /* Optional preference. */ }
   update();
@@ -103,17 +115,18 @@ export function bindAvatar(form,close) {
   });
   if (!pictures) return;
 
+  const pool=avatarPool(pictures);
   let timer;
   const tick=()=>{
     clearTimeout(timer);
     if (!picker.isConnected || toggle.getAttribute('aria-expanded')!=='true') return;
-    const remaining=Math.ceil((cache.requested+cooldown-Date.now())/1000);
+    const remaining=pool.remaining();
     refresh.disabled=remaining>0;
     refresh.textContent=refresh.dataset.label+(remaining>0?' ('+remaining+'s)':'');
     if (remaining>0) timer=setTimeout(tick,1000);
   };
   const load=async force=>{
-    const request=batch(force);
+    const request=pool.batch(force);
     tick();
     const label=picker.querySelector('[data-batch-label]');
     label.textContent=pictures.dataset.label;

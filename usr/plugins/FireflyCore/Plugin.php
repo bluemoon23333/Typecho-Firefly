@@ -14,7 +14,7 @@ if (!defined('__TYPECHO_ROOT_DIR__')) exit;
  *
  * @package FireflyCore
  * @author polaris2333
- * @version 1.0.3
+ * @version 1.0.4
  * @link https://blog.polaris2333.top/
  */
 class Plugin implements PluginInterface

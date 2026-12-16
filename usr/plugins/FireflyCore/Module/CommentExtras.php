@@ -1,6 +1,7 @@
 <?php
 namespace TypechoPlugin\FireflyCore\Module;
 
+use FireflyTheme\CommentAvatars;
 use Typecho\Cookie;
 use Typecho\Db;
 use Typecho\Request;
@@ -18,6 +19,7 @@ final class CommentExtras extends Widget
     public const PATH = '/firefly/comment/like/';
     private const TABLE = 'table.firefly_comment_extras';
     private const PICTURES = 'table.firefly_comment_avatars';
+    // Read legacy icons on published comments only. New choices are pictures or initials.
     private const AVATARS = ['initial'=>'','fox'=>'🦊','cat'=>'🐱','panda'=>'🐼','rabbit'=>'🐰',
         'bear'=>'🐻','penguin'=>'🐧','whale'=>'🐳','frog'=>'🐸','flower'=>'🌸','moon'=>'🌙','planet'=>'🪐','star'=>'⭐'];
 
@@ -40,20 +42,25 @@ final class CommentExtras extends Widget
         }
     }
 
-    private static function isPicture(string $url): bool
+    private static function isPicture(string $url, ?int $width = null): bool
     {
         // Only accept stable URLs from the square avatar pool, never a redirect or arbitrary origin.
-        return (bool)preg_match('~\Ahttps://t\.alcy\.cc/pic/tx/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,159}\.webp\?w=96\z~',$url);
+        return preg_match('~\Ahttps://t\.alcy\.cc/pic/tx/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,159}\.webp\?w=([1-9][0-9]{1,2})\z~',$url,$match)
+            && ($width===null || (int)$match[1]===$width);
     }
 
     public static function submitted($comment): void
     {
         if (Options::alloc()->theme!=='firefly' || $comment->type!=='comment') return;
         $avatar = Request::getInstance()->get('ff_avatar');
-        if (!is_string($avatar) || (!isset(self::AVATARS[$avatar]) && !self::isPicture($avatar))) return;
+        if (!is_string($avatar) || $avatar==='') return;
         try {
             $db = Db::get();
-            if (self::isPicture($avatar)) {
+            if ($avatar!=='initial') {
+                $settings = Options::alloc()->themeFile('firefly','inc/CommentAvatars.php');
+                if (!is_file($settings)) return;
+                require_once $settings;
+                if (!CommentAvatars::enabled() || !self::isPicture($avatar,CommentAvatars::value('ffCommentAvatarSize'))) return;
                 $db->query($db->insert(self::PICTURES)->rows(['coid'=>(int)$comment->coid,'url'=>$avatar]));
                 return;
             }

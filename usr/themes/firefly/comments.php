@@ -36,20 +36,21 @@ $commentToken = $partialComments && $this->allow('comment') && $this->options->c
 <?php if ($extras): ?>
 <div data-picker="avatar" data-default-avatar="<?= ff_e($defaultAvatar) ?>" hidden>
 <input type="hidden" name="ff_avatar" value="">
-<button class="avatar-toggle" type="button" data-picker-toggle aria-expanded="false" aria-label="<?= ff_e(ff_t('commentAvatar')) ?>" title="<?= ff_e(ff_t('commentAvatar')) ?>"></button>
+<button class="avatar-toggle" type="button" data-picker-toggle aria-expanded="false" aria-label="<?= ff_e(ff_t('commentAvatar')) ?>" title="<?= ff_e(ff_t('commentAvatar')) ?>"><?= \FireflyTheme\BannerIcons::render('mdi:account-outline') ?></button>
 <div class="comment-panel avatar-panel" hidden>
 <button type="button" data-avatar=""><?php if ($defaultAvatar): ?><img src="<?= ff_e($defaultAvatar) ?>" loading="lazy" width="24" height="24" alt="" referrerpolicy="no-referrer"><?php endif; ?><?= ff_e(ff_t('commentDefault')) ?></button>
 <button type="button" data-avatar="initial"><?= ff_e(ff_t('commentInitial')) ?></button>
-<?php if (!empty($extras['pictures'])): ?>
+<?php if (!empty($extras['pictures']) && \FireflyTheme\CommentAvatars::enabled()): ?>
 <div class="avatar-batch">
     <span data-batch-label aria-live="polite"><?= ff_e(ff_t('commentRandom')) ?></span>
     <button type="button" data-avatar-refresh data-label="<?= ff_e(ff_t('commentRefresh')) ?>"><?= ff_e(ff_t('commentRefresh')) ?></button>
 </div>
-<div class="avatar-pictures" data-pictures data-loading="<?= ff_e(ff_t('commentLoading')) ?>" data-error="<?= ff_e(ff_t('commentUnavailable')) ?>" data-label="<?= ff_e(ff_t('commentRandom')) ?>"></div>
+<div class="avatar-pictures" data-pictures
+     data-count="<?= \FireflyTheme\CommentAvatars::value('ffCommentAvatarCount') ?>"
+     data-width="<?= \FireflyTheme\CommentAvatars::value('ffCommentAvatarSize') ?>"
+     data-cooldown="<?= \FireflyTheme\CommentAvatars::value('ffCommentAvatarCooldown') ?>"
+     data-loading="<?= ff_e(ff_t('commentLoading')) ?>" data-error="<?= ff_e(ff_t('commentUnavailable')) ?>" data-label="<?= ff_e(ff_t('commentRandom')) ?>"></div>
 <?php endif; ?>
-<?php foreach ($extras['avatars'] as $key=>$symbol): if (!$symbol) continue; ?>
-<button type="button" data-avatar="<?= ff_e($key) ?>"><?= ff_e($symbol) ?></button>
-<?php endforeach; ?>
 </div>
 </div>
 <?php elseif ($defaultAvatar): ?>
