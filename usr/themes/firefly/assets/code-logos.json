@@ -1,0 +1,174 @@
+{
+  "js": [
+    "javascript",
+    "#f7df1e"
+  ],
+  "javascript": [
+    "javascript",
+    "#f7df1e"
+  ],
+  "ts": [
+    "typescript",
+    "#3178c6"
+  ],
+  "typescript": [
+    "typescript",
+    "#3178c6"
+  ],
+  "py": [
+    "python",
+    "#3776ab"
+  ],
+  "python": [
+    "python",
+    "#3776ab"
+  ],
+  "c": [
+    "c",
+    "#a8b9cc"
+  ],
+  "cpp": [
+    "cplusplus",
+    "#00599c"
+  ],
+  "php": [
+    "php",
+    "#777bb4"
+  ],
+  "go": [
+    "go",
+    "#00add8"
+  ],
+  "rust": [
+    "rust",
+    "#000000"
+  ],
+  "rs": [
+    "rust",
+    "#000000"
+  ],
+  "rb": [
+    "ruby",
+    "#cc342d"
+  ],
+  "ruby": [
+    "ruby",
+    "#cc342d"
+  ],
+  "swift": [
+    "swift",
+    "#f05138"
+  ],
+  "kotlin": [
+    "kotlin",
+    "#7f52ff"
+  ],
+  "kt": [
+    "kotlin",
+    "#7f52ff"
+  ],
+  "dart": [
+    "dart",
+    "#0175c2"
+  ],
+  "sql": [
+    "postgresql",
+    "#4169e1"
+  ],
+  "bash": [
+    "gnubash",
+    "#4eaa25"
+  ],
+  "sh": [
+    "gnubash",
+    "#4eaa25"
+  ],
+  "shell": [
+    "gnubash",
+    "#4eaa25"
+  ],
+  "yml": [
+    "yaml",
+    "#cb171e"
+  ],
+  "yaml": [
+    "yaml",
+    "#cb171e"
+  ],
+  "json": [
+    "json",
+    "#000000"
+  ],
+  "graphql": [
+    "graphql",
+    "#e10098"
+  ],
+  "gql": [
+    "graphql",
+    "#e10098"
+  ],
+  "prisma": [
+    "prisma",
+    "#2d3748"
+  ],
+  "html": [
+    "html5",
+    "#e34f26"
+  ],
+  "css": [
+    "css",
+    "#663399"
+  ],
+  "scss": [
+    "sass",
+    "#cc6699"
+  ],
+  "react": [
+    "react",
+    "#61dafb"
+  ],
+  "md": [
+    "markdown",
+    "#000000"
+  ],
+  "markdown": [
+    "markdown",
+    "#000000"
+  ],
+  "mdx": [
+    "mdx",
+    "#1b1f24"
+  ],
+  "jsx": [
+    "react",
+    "#61dafb"
+  ],
+  "tsx": [
+    "react",
+    "#61dafb"
+  ],
+  "vue": [
+    "vuedotjs",
+    "#4fc08d"
+  ],
+  "svelte": [
+    "svelte",
+    "#ff3e00"
+  ],
+  "astro": [
+    "astro",
+    "#bc52ee"
+  ],
+  "angular": [
+    "angular",
+    "#0f0f11"
+  ],
+  "docker": [
+    "docker",
+    "#2496ed"
+  ],
+  "dockerfile": [
+    "docker",
+    "#2496ed"
+  ]
+}

@@ -1,0 +1,59 @@
+.ff-config,.ff-post-settings {
+  --ff-accent:#157969; --ff-line:#dde8e6; --ff-fill:#f4f8f8;
+  --ff-soft:#e2f5ef; --ff-text:#253d41; --ff-muted:#587070;
+  color:var(--ff-text); font:14px/1.55 system-ui,"Microsoft Yahei",sans-serif;
+}
+.ff-config [hidden] { display:none!important }
+[role=form]:has(.ff-config) { flex-basis:100%; max-width:100%; width:100%; margin-left:0 }
+.ff-settings-header,.ff-settings-layout,.ff-actions,.ff-settings-header + div { display:flex; align-items:center; flex-wrap:wrap; gap:8px }
+.ff-settings-header { padding:16px; background:var(--ff-fill); border-radius:12px; margin:16px 0 }
+.ff-settings-header strong { font-size:19px; margin-right:auto }
+.ff-settings-header a { color:var(--ff-accent); margin-right:10px }
+.ff-message { width:100%; margin:0; color:var(--ff-accent) }
+.ff-message:empty { display:none }
+.ff-settings-layout { display:grid; grid-template-columns:184px minmax(0,1fr); gap:20px; align-items:start; scroll-margin-top:44px; margin:20px 0 }
+.ff-tabs { display:grid; position:sticky; top:44px; max-height:calc(100vh - 54px); overflow:auto; gap:3px; padding:10px; background:var(--ff-fill); border-radius:12px }
+.ff-config .ff-tabs .btn { background:none; color:var(--ff-muted); text-align:left; padding:8px 14px; height:auto; line-height:1.5; border:0; border-radius:7px }
+.ff-config .ff-tabs .btn:is([aria-pressed=true],:hover) { background:var(--ff-soft); color:var(--ff-accent); font-weight:600 }
+.ff-section { border:1px solid var(--ff-line); border-radius:12px; padding:0 22px; margin-bottom:14px; min-width:0; overflow-wrap:anywhere }
+.ff-section h3 { font-size:18px; margin:0; padding:18px 0; color:var(--ff-accent) }
+.ff-section .typecho-option { margin:0; padding:15px 0; border-top:1px solid var(--ff-line) }
+.ff-section .typecho-label,.ff-post-settings .typecho-label { display:block; font-size:14px; font-weight:600; margin:0 0 6px; color:var(--ff-text) }
+.ff-section .description,.ff-post-settings .description { margin:6px 0 0; color:var(--ff-muted); font-size:13px; line-height:1.6 }
+.ff-config :is(input[type=text],input[type=search],textarea,select),.typecho-post-area #custom-field .fields .ff-post-settings :is(input.text,select,textarea) {
+  box-sizing:border-box; border:1px solid #ccdcd9; background:#fff; color:var(--ff-text); width:100%; max-width:100%;
+  border-radius:7px; font-size:14px; line-height:1.5; padding:7px 10px; height:auto; min-height:37px;
+}
+.ff-section li > select { width:auto; min-width:140px }
+.ff-config input[type=color] { width:44px; height:36px; vertical-align:middle; margin-left:8px; padding:2px }
+.ff-section input.text:has(+ input[type=color]) { width:145px }
+.ff-section textarea,.typecho-post-area #custom-field .fields .ff-post-settings textarea { min-height:84px; resize:vertical }
+:is(.ff-config,.ff-post-settings) :is(input,select,textarea):focus { outline:2px solid #9adace; outline-offset:1px }
+.ff-config .typecho-option-submit { position:sticky; bottom:0; padding:12px; z-index:2; background:rgba(255,255,255,.96); text-align:right; border-top:1px solid var(--ff-line) }
+.ff-config .btn.primary { background:var(--ff-accent); border-radius:7px; padding:0 22px }
+.ff-actions strong { margin-right:auto }
+.ff-actions { margin-block:8px }
+.ff-actions .btn,.ff-settings-header .btn { border-radius:6px; font-size:13px; color:var(--ff-accent); background:var(--ff-soft); padding-inline:10px }
+.ff-actions .btn:hover,.ff-settings-header .btn:hover { color:white; background:var(--ff-accent) }
+.ff-actions .btn:disabled { opacity:.45; cursor:default }
+.ff-item { margin:10px 0; padding:6px 14px 12px; background:var(--ff-fill); border:1px solid var(--ff-line); border-radius:10px }
+.ff-item .ff-item { background:white; border-left:3px solid #86cabc }
+.ff-fields { display:grid; gap:10px; grid-template-columns:repeat(auto-fit,minmax(min(100%,155px),1fr)) }
+.ff-fields label { display:grid; gap:4px; margin:0; min-width:0; font-size:13px; color:var(--ff-muted) }
+.ff-fields input[type=checkbox] { accent-color:var(--ff-accent); margin:6px 0 }
+.ff-advanced summary,.ff-config details > summary { cursor:pointer; color:var(--ff-accent); padding:6px 0 }
+.ff-advanced textarea { font:13px/1.5 monospace }
+.typecho-post-area #custom-field .fields .ff-post-settings { list-style:none; display:grid; gap:10px; margin:12px 0 }
+.typecho-post-area #custom-field .fields .ff-post-settings details { border:1px solid var(--ff-line); border-radius:10px; overflow:hidden; padding:0 }
+.typecho-post-area #custom-field .fields .ff-post-settings summary { background:var(--ff-fill); padding:12px 16px; color:var(--ff-accent); cursor:pointer; font-weight:600 }
+.typecho-post-area #custom-field .fields .ff-post-settings ul { display:grid; gap:16px; grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr)); margin:0; padding:16px }
+.typecho-post-area #custom-field .fields .ff-post-settings li.field { display:block; margin:0; padding:0; min-width:0; border:none }
+.typecho-post-area #custom-field .fields .ff-post-settings li.field :is(.field-name,.field-value) { display:block; float:none; margin:0; width:100%; text-align:left }
+.typecho-post-area #custom-field .fields .ff-post-settings small { color:var(--ff-muted); float:right }
+@media(max-width:760px) {
+  .ff-settings-layout { grid-template-columns:minmax(0,1fr); gap:10px }
+  .ff-tabs { display:flex; overflow-x:auto; position:static; white-space:nowrap }
+  .ff-tabs > * { flex:none }
+  .ff-tabs input[type=search] { width:128px }
+  .ff-section { padding-inline:12px }
+}

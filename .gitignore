@@ -1,0 +1,15 @@
+# Local workspace, reference checkouts, build tools and verification reports
+/node_modules/
+/.local/
+/dist/
+/Resource/
+/tests/
+/tools/
+/verification/
+/Firefly-*/
+/Firefly-*.md
+__pycache__/
+.env*
+*.log
+.DS_Store
+Thumbs.db

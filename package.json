@@ -1,0 +1,24 @@
+{
+  "name": "firefly-typecho",
+  "version": "1.0.1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "vite build"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "4.3.5",
+    "jsqr": "1.4.0",
+    "stylus": "0.64.0",
+    "tailwindcss": "4.3.5",
+    "vite": "7.3.8"
+  },
+  "dependencies": {
+    "@mermanjs/web-render": "0.11.0",
+    "highlight.js": "11.11.1",
+    "katex": "0.19.1",
+    "qrcode": "1.5.4",
+    "shiki": "4.6.0",
+    "swup": "4.9.2"
+  }
+}

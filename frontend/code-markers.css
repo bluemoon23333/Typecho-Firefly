@@ -1,0 +1,17 @@
+/* Generated from the Firefly reference by tools/sync-code-colors.mjs. */
+.prose .ff-frame {
+  --ff-marker-mark: #57c3fd80;
+  --ff-marker-mark-border: #007cb1d0;
+  --ff-marker-ins: #4cccb780;
+  --ff-marker-ins-border: #008371d0;
+  --ff-marker-del: #fd9cba80;
+  --ff-marker-del-border: #af5573d0;
+}
+.dark .prose .ff-frame {
+  --ff-marker-mark: #00548680;
+  --ff-marker-mark-border: #007cb1d0;
+  --ff-marker-ins: #005a4a80;
+  --ff-marker-ins-border: #008371d0;
+  --ff-marker-del: #822c4d80;
+  --ff-marker-del-border: #af5573d0;
+}

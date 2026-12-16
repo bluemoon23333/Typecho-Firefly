@@ -1,0 +1,7 @@
+NotoSansSC-share.ttf 用于生成文章分享图。源字体为 Google Fonts 的 Noto Sans SC，SIL Open Font License 1.1 见 OFL-NotoSansSC.txt。
+来源 https://github.com/google/fonts/tree/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/notosanssc
+源 TTF SHA-256 a3041811a78c361b1de50f953c805e0244951c21c5bd412f7232ef0d899af0da
+静态实例使用 FontTools 4.69.1，字重 675，保留中日韩、拉丁和西里尔常用范围，移除 hinting。
+静态 TTF SHA-256 8be2051890600bc5dd3904aa569c72dc871f2636bd325b533c14b90ec52f1179
+
+firefly-icon.png 取自 Firefly 6.17.0 的 public/favicon/firefly-32.png。项目 https://github.com/CuteLeaf/Firefly

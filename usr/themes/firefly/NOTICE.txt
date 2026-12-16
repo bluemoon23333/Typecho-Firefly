@@ -1,0 +1,45 @@
+Firefly for Typecho
+
+Firefly 6.17.0 的主题变量、界面词条及布局设计源自 saicaca 和 CuteLeaf。
+项目 https://github.com/CuteLeaf/Firefly
+许可见 LICENSE-Firefly.txt。
+樱花素材 sakura.png 取自 Firefly 的 public/assets/images/effects/sakura.png。
+
+仓库卡片的图标来自 Firefly 的 src/styles/markdown-extend.styl。星标、派生和许可为 GitHub Octicons（https://github.com/primer/octicons），MIT 许可见 licenses/octicons-MIT.txt。仓库卡片和首页横幅的 GitHub 标志图形来自 Font Awesome Free（https://fontawesome.com/icons/github），按 CC BY 4.0 授权（https://creativecommons.org/licenses/by/4.0/）。
+
+meadow.webp 为 Flower meadow in Llano, Texas，取自 WordPress Twenty Twenty-Five 的 coming-soon-bg-image.webp，原项目将该素材标为 CC0。
+来源 https://github.com/WordPress/twentytwentyfive/blob/trunk/assets/images/coming-soon-bg-image.webp
+登记 https://github.com/WordPress/twentytwentyfive/blob/trunk/readme.txt
+许可 https://creativecommons.org/publicdomain/zero/1.0/
+默认分享图 share-default.jpg 由该照片裁切、调色并叠加文字生成。
+分享海报使用 qrcode 1.5.4 生成二维码，MIT 许可见 licenses/qrcode-MIT.txt。
+
+Zen Maru Gothic、Inter 和 JetBrains Mono 的 WOFF2 字体来自 Firefly 参照站构建时使用的 Fontsource 子集。各字体的 SIL Open Font License 1.1 随文件放在 assets/fonts 中。
+
+正文着色采用 Shiki 4.6.0 的 One Light、One Dark Pro 主题与 TextMate 语法，使用随包提供的 Oniguruma WebAssembly。Shiki、VS Code TextMate 和 VS Code Oniguruma 的 MIT 许可，以及 Oniguruma 的 BSD 许可见 licenses/。标准标记配色和对比度从 Firefly 使用的 Expressive Code 生成。备用着色使用 highlight.js 11.11.1。KaTeX 0.19.1、KaTeX 字体与 mhchem 的许可及作者声明同见 licenses/。
+
+四套提醒框样式、默认标题及指示图标取自 Firefly 使用的 rehype-callouts 2.2.0。Copyright (c) 2024 Stephanie Lin，MIT 许可见 licenses/rehype-callouts.txt。
+
+代码框的文件名注释识别移植自 Firefly 使用的 @expressive-code/plugin-frames 0.44.4，MIT 许可见 licenses/expressive-code-frames-MIT.txt。
+
+`npm2yarn` 的命令映射参考 Firefly 使用的 rehype-code-group 2.0.1，PHP 端结合围栏命令分词与 Typecho 代码组输出。MIT 许可见 licenses/rehype-code-group-MIT.txt。
+
+文章统计按 Firefly 使用的 reading-time 1.5.0 计算。MIT 许可见 licenses/reading-time-MIT.txt。
+
+分类、标签和系列的备用排序数据由 ICU 72.1 的排序和 Unicode 规范化数据生成。许可见 licenses/Unicode-ICU-72.txt。生成脚本位于开发源码 tools/build-collation-fallback.php。
+
+代码语言图标使用 Firefly 的 ec-lang-logo 1.0.5 所用语言映射，许可见 licenses/ec-lang-logo-MIT.txt。品牌图形及配色来自 Simple Icons，按 CC0 1.0 发布。
+
+Mermaid 图表使用 @mermanjs/web-render 0.11.0。Merman 及其第三方组件的许可和声明位于 licenses/merman/。图表布局、缩放与拖动交互移植自上述 Firefly 6.17.0。PlantUML 图像由站点配置的服务生成。
+
+样例使用主题自带草地照片。站点自行填写的图片、音视频、文章和其他素材由站点维护者管理。
+外观预设的 preset-meadow.webp 为本项目用内置 ImageGen 生成的竖版晨雾草地。
+preset-morning.wav 为本项目编写的六秒合成示例曲《晨光》。
+
+文章推荐、导航、卡片元信息、更新提醒、订阅、404、浮动按钮与播放控件使用 Google Material Symbols 图标，取自 Firefly 锁定的 Iconify 图标包。原项目 https://github.com/google/material-design-icons ，许可见 licenses/Apache-2.0.txt。
+
+首页横幅可使用 Firefly 同版本锁定的七套 Iconify 图标。Material Symbols、Material Design Icons 和 MingCute 按 Apache 2.0 发布，许可见 licenses/Apache-2.0.txt。Font Awesome Free 的 Brands、Regular、Solid 图形按 CC BY 4.0 发布，Simple Icons 按 CC0 1.0 发布。各集合的作者、来源、版本和许可地址见 assets/banner-icons/NOTICE.json。主题将 SVG 转为可本地查找的记录，保留原始图形、尺寸、颜色和图标别名。
+
+可选跨页导航使用 Swup 4.9.2，其运行时代码包含 delegate-it 6.4.0 和 path-to-regexp 6.3.0，各按 MIT 许可发布。许可见 licenses/swup-MIT.txt、licenses/delegate-it-MIT.txt 和 licenses/path-to-regexp-MIT.txt。
+
+导航默认的两张 PNG Logo 来自 Firefly 6.17.0 的 src/assets/images/logo/。默认标签页和主屏幕图标来自 public/favicon/firefly-32.png。来源与许可见本文件开头及 LICENSE-Firefly.txt。
