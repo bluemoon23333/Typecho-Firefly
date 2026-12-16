@@ -164,7 +164,7 @@ function mountPage({scrollToInitialAnchor = true, categoryScrollLeft = 0, routeG
     const player = document.querySelector('[data-music]');
     if (player) pendingMusic = import('./music.js').then(({enhanceMusic})=>{ refreshMusic = enhanceMusic(player); });
   }
-  if (document.querySelector('#comment-form,[data-ff-comment-core]')) {
+  if (document.querySelector('#comments')) {
     // Swup exposes the new form as soon as the page is mounted.
     enhanceComments(page);
   }

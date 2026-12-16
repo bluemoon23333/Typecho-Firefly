@@ -2,7 +2,25 @@
 .comments h2 { display:flex; align-items:center; gap:.65rem; margin:0 0 1.2rem; font-size:1.32rem; }
 .comments h2::before { content:""; width:.25rem; height:1.2em; background:var(--primary); border-radius:1rem; }
 .comments h2 small { padding:.08rem .55rem; background:var(--btn-regular-bg); color:var(--btn-content); border-radius:.65rem; font-size:.83rem; }
-.comments .identity { grid-template-columns:repeat(auto-fit,minmax(min(100%,11rem),1fr)); gap:.65rem; }
+.comment-identity { display:flex; gap:.9rem; align-items:flex-start; }
+.comments .identity { flex:1; min-width:0; grid-template-columns:repeat(auto-fit,minmax(min(100%,11rem),1fr)); gap:.65rem; }
+.comments .identity label { min-width:0; }
+.comments form { position:relative; }
+.comments .avatar-toggle { display:grid; place-items:center; width:2.8rem; aspect-ratio:1; border-radius:50%; padding:0; font-size:1.45rem; font-weight:700; }
+.comments .avatar-toggle:hover,.comments .avatar-toggle[aria-expanded=true] { outline:2px solid var(--primary); outline-offset:2px; }
+.comment-panel { position:absolute; z-index:5; left:0; display:grid; gap:.4rem; width:min(23rem,100%); padding:.65rem; background:var(--card-bg); border:1px solid var(--line-color); border-radius:.9rem; box-shadow:0 8px 28px #0002; }
+.comments .comment-panel button { min-width:0; padding:.35rem; color:var(--ink); background:none; font-size:1rem; }
+.comments .comment-panel button:is(:hover,[aria-pressed=true]) { color:var(--btn-content); background:var(--btn-regular-bg); }
+.avatar-panel { top:3.25rem; grid-template-columns:repeat(6,minmax(0,1fr)); }
+.comments .avatar-panel button { font-size:1.4rem; }
+.comments .avatar-panel button:nth-child(-n+2) { grid-column:span 3; font-size:.9rem; }
+.emoji-panel { bottom:calc(100% + .45rem); }
+.emoji-tabs { display:flex; gap:.35rem; }
+.comments .emoji-tabs button { padding:.28rem .75rem; font-size:.9rem; }
+.emoji-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(2.25rem,1fr)); overflow:auto; max-height:min(12rem,38vh); overscroll-behavior:contain; }
+.comments .emoji-grid button { font-size:1.25rem; }
+.emoji-grid[data-kind=faces] { grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr)); }
+.comments .emoji-grid[data-kind=faces] button { font-size:.93rem; }
 .comments .identity label { display:flex; align-items:center; gap:.8rem; background:var(--btn-regular-bg); color:var(--btn-content); padding-left:.8rem; white-space:nowrap; border-radius:.7rem; }
 .comments .identity input,.comments .comment-compose { border:1px solid var(--line-color); background:var(--card-bg); color:var(--ink); border-radius:.7rem; min-width:0; }
 .comments .identity input { border-start-start-radius:0; border-end-start-radius:0; font-size:.93rem; }
@@ -15,31 +33,45 @@
 .comments label.comment-subscribe { display:flex; gap:.5rem; align-items:center; margin-top:.7rem; color:var(--subtle); cursor:pointer; }
 .comments .comment-subscribe input { width:1rem; height:1rem; accent-color:var(--primary); margin:0; }
 .comments .comment-actions,.comment-send,.comments [data-emoji] { display:flex; align-items:center; flex-wrap:wrap; gap:.3rem; }
-.comments .comment-actions { margin-top:.85rem; gap:.65rem; }
-.comments [data-emoji] button { background:none; padding:.3rem; font-size:1.08rem; }
-.comments [data-emoji] button:hover { background:var(--btn-plain-bg-hover); }
+.comments .comment-actions { position:relative; margin-top:.85rem; gap:.65rem; }
+.comments [data-emoji] > button { background:none; padding:.3rem; font-size:1.08rem; }
+.comments [data-emoji] > button svg { width:1.55rem; height:1.55rem; display:block; }
+.comments [data-emoji] > button:hover { background:var(--btn-plain-bg-hover); }
 .comment-send { margin-left:auto; gap:.6rem; }
 .comments .submit { background:var(--btn-content); color:var(--card-bg); font-weight:600; padding-inline:1rem; }
 .comments button:disabled { cursor:default; opacity:.55; }
 .comments [role=status]:not(:empty),.comments .cancel-comment-reply a { padding:.6rem 0; color:var(--btn-content); }
 .comments .comment-empty { padding:1.6rem 0 .5rem; color:var(--subtle); text-align:center; }
-.comments .comment-body { position:relative; padding:1.25rem 0 .6rem; scroll-margin-top:5.5rem; }
-.comments .comment-author { font-weight:600; display:flex; align-items:center; }
-.comments .comment-author .comment-initial { display:grid; place-items:center; background:var(--btn-regular-bg); color:var(--btn-content); }
-.comments .comment-author cite { font-style:normal; }
+.comments .comment-body { position:relative; padding:1.3rem 0; scroll-margin-top:5.5rem; --avatar-size:2.8rem; }
+.comments .comment-main { position:relative; display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:.45rem .7rem; padding-left:calc(var(--avatar-size) + .9rem); min-height:var(--avatar-size); }
+.comments .comment-author { display:flex; align-items:center; flex-wrap:wrap; gap:.2rem .55rem; }
+.comments .comment-author cite { font-weight:700; font-size:1.04rem; font-style:normal; overflow-wrap:anywhere; }
 .comments .comment-author a { text-decoration:none; }
-.comments .comment-author .avatar { border-radius:50%; width:2.45rem; height:2.45rem; }
-.comments .comment-meta { color:var(--subtle); }
-.comments .comment-content { overflow-wrap:anywhere; margin:.7rem 0; }
+.comments .comment-author .avatar { position:absolute; left:0; top:0; margin:0; border-radius:50%; width:var(--avatar-size); height:var(--avatar-size); }
+.comments .comment-author .comment-initial { display:grid; place-items:center; background:var(--btn-regular-bg); color:var(--btn-content); font-size:calc(var(--avatar-size)*.54); font-weight:700; }
+.comments .comment-meta,.comments .comment-awaiting-moderation { color:var(--subtle); font-size:.82rem; }
+.comment-owner { font-size:.73rem; padding:.05rem .4rem; border-radius:.35rem; color:var(--btn-content); background:var(--btn-regular-bg); }
+.comments .comment-content,.comments .comment-awaiting-moderation { grid-column:1/-1; overflow-wrap:anywhere; margin:0; line-height:1.72; }
+.comments .comment-content p { margin:.2rem 0; }
 .comments .comment-content pre { overflow:auto; }
 .comments .comment-content img { max-width:100%; height:auto; }
-.comments .comment-reply { text-align:start; }
-.comments .comment-reply a { display:inline-block; color:var(--btn-content); background:var(--btn-regular-bg); border-radius:.6rem; padding:.25rem .9rem; }
-.comments .comment-children { padding-left:1rem; border-left:2px solid var(--line-divider); margin-left:1.15rem; }
+.comment-tools,.comment-tools .comment-reply,.comment-tools :is(button,a) { display:flex; align-items:center; gap:.28rem; }
+.comment-tools :is(button,a),.comment-tools .comment-reply:not(:has(a)) { background:none; color:var(--subtle); padding:.32rem .42rem; border-radius:.5rem; font-size:.85rem; font-variant-numeric:tabular-nums; }
+.comment-tools .comment-reply:empty { display:none; }
+.comment-tools svg { width:1.18rem; height:1.18rem; color:var(--primary); }
+.comment-tools :is(button,a):hover,.comment-tools button[aria-pressed=true] { color:var(--btn-content); background:var(--btn-regular-bg); }
+.comment-tools button[aria-pressed=true] svg { color:var(--btn-content); }
+.comments .comment-children { margin:1rem 0 0 calc(var(--avatar-size) + .9rem); padding-inline-start:.9rem; border-left:2px solid var(--line-divider); }
+.comments .comment-children .comment-body { --avatar-size:2rem; border:0; padding:.45rem 0; }
 .comments .comment-children .comment-children { margin-left:0; }
 .comments .respond { margin:1rem 0; }
-@media(max-width:600px) {
+@media(max-width:640px) {
   .comments .identity { grid-template-columns:minmax(0,1fr); }
-  .comments .comment-children { margin-left:0; padding-left:.5rem; }
+  .comments .comment-body { --avatar-size:2.25rem; }
+  .comments .comment-main { grid-template-columns:minmax(0,1fr); gap:.35rem; padding-left:0; }
+  .comments .comment-author { min-height:var(--avatar-size); padding-left:calc(var(--avatar-size) + .65rem); }
+  .comments .comment-tools { justify-self:start; order:1; gap:.7rem; }
+  .comments .comment-tools :is(button,a) { min-height:2.35rem; padding-inline:.6rem; }
+  .comments .comment-children { margin:.45rem 0 0; padding-left:.65rem; }
   .comments .comment-children .comment-children { padding:0; border:none; }
 }

@@ -70,7 +70,8 @@ final class Timeline extends Contents
                 ." m ON m.mid=r.mid WHERE m.type='$type' AND m.mid IN (".implode(',',$ids).')) '.$alias;
             $query->join($match,$alias.'.cid = table.contents.cid');
         }
-        $size = max(1,min(100,(int)Options::alloc()->pageSize));
+        $size = (int)ff_opt('ffArchivePageSize','30');
+        $size = max(1,min(100,$size ?: (int)Options::alloc()->pageSize));
         $this->matches = $this->size(clone $query);
         $this->pages = (int)ceil($this->matches/$size);
         $this->page = max(1,min($this->pages,(int)$this->parameter->number));

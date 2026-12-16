@@ -47,7 +47,7 @@ class Search extends Widget
             $this->response->setStatus(400);
             $this->response->throwJson(['error'=>'input']);
         }
-        if (!self::takeSlot()) {
+        if (!RateLimit::take('search')) {
             $this->response->setStatus(429)->setHeader('Retry-After','60');
             $this->response->throwJson(['error'=>'rate']);
         }
@@ -80,26 +80,6 @@ class Search extends Widget
             $url .= '?'.http_build_query(['ffQuery'=>$query],'','&',PHP_QUERY_RFC3986);
         }
         $this->response->redirect($url);
-    }
-
-    // Fixed number of slots per installation. Concurrent requests share the same lock.
-    private static function takeSlot(): bool
-    {
-        $site = substr(hash('sha256', __TYPECHO_ROOT_DIR__), 0, 16);
-        $bucket = substr(hash('sha256', $_SERVER['REMOTE_ADDR'] ?? 'local'), 0, 3);
-        $file = @fopen(sys_get_temp_dir() . '/ff-search-' . $site . '-' . $bucket, 'c+');
-        if (!$file) return false;
-        try {
-            if (!flock($file, LOCK_EX)) return false;
-            [$start, $count] = array_pad(explode(' ', stream_get_contents($file), 2), 2, 0);
-            if ((int)$start < time() - 60) [$start, $count] = [time(), 0];
-            if ((int)$count >= 60) return false;
-            rewind($file);
-            ftruncate($file, 0);
-            return fwrite($file, $start . ' ' . ((int)$count + 1)) !== false;
-        } finally {
-            fclose($file);
-        }
     }
 
     private static function words(string $query): array

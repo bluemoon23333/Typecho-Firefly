@@ -20,12 +20,13 @@ if ($sitemap && !in_array($sitemap,array_column($links,'url'),true)) $syndicatio
 <?php if ($markup!==''): ?><div class="site-footer-note site-footer-markup"><?= $markup ?></div><?php endif; ?>
 <?php if ($links): ?>
 <div class="site-footer-row site-footer-links">
-<?php foreach ($links as $link): ?>
+<?php $separator = trim(ff_opt('ffFooterSeparator')); foreach ($links as $index=>$link): ?>
+<span class="footer-link-item"><?php if ($index && $separator!==''): ?><span aria-hidden="true" class="footer-separator"><?= ff_e($separator) ?></span><?php endif; ?>
 <a href="<?= ff_e($link['url']) ?>">
 <?php if (\FireflyTheme\Pages::url($link['icon'])): ?>
 <img src="<?= ff_e($link['icon']) ?>" width="16" height="16" loading="lazy" alt="">
 <?php elseif ($link['icon']!==''): ?><?= \FireflyTheme\BannerIcons::render($link['icon']) ?><?php endif; ?>
-<?= ff_e($link['label']) ?></a>
+<?= ff_e($link['label']) ?></a></span>
 <?php endforeach; ?>
 </div>
 <?php endif; ?>

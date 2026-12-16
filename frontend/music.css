@@ -1,4 +1,4 @@
-.ff-music { position: relative; min-width: 0; color: var(--ink); }
+.ff-music { position: relative; min-width: 0; max-width: 100%; contain: inline-size; color: var(--ink); }
 .ff-music-heading { display: flex; gap: .5rem; align-items: center; padding: 0 .25rem; }
 .ff-music-cover {
   position: relative; display: grid; place-items: center; flex: 0 0 3.5rem; height: 3.5rem;
@@ -11,7 +11,7 @@
 .ff-music-summary { flex: 1; min-width: 0; }
 .ff-music-title-row, .ff-music-time-row { display: flex; align-items: center; gap: .25rem; justify-content: space-between; }
 .ff-music-title-row strong, .ff-music [data-music-field=artist] { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.ff-music-title-row strong { color: oklch(.269 0 0); line-height: 1.25; }
+.ff-music-title-row strong { min-width: 0; color: oklch(.269 0 0); line-height: 1.25; }
 .dark .ff-music-title-row strong { color: oklch(.97 0 0); }
 .ff-music [data-music-field=artist] { display: block; color: oklch(.556 0 0); font-size: .75rem; font-weight: 500; line-height: 1rem; }
 .dark .ff-music [data-music-field=artist] { color: oklch(.708 0 0); }
@@ -93,7 +93,7 @@
 .dark .ff-music[data-playing="1"] [data-music-action=play] { color: #000b; }
 .ff-music[data-playing="1"] [data-music-action=play]:hover { filter: brightness(1.08); }
 .ff-music-controls :is([data-music-action=prev],[data-music-action=next],[data-music-action=play]) svg { width: 1.75rem; height: 1.75rem; }
-.ff-music-drawer { display: grid; grid-template-rows: 0fr; opacity: 0; visibility: hidden; }
+.ff-music-drawer { display: grid; grid-template-columns: minmax(0,1fr); grid-template-rows: 0fr; opacity: 0; visibility: hidden; }
 .ff-music-drawer-content { min-height: 0; overflow: hidden; }
 .ff-music-drawer-content::before {
   content: ''; display: block; margin: .5rem .25rem 0; border-top: 1px solid #f5f5f5;
@@ -129,7 +129,7 @@
 .dark .ff-music [data-music-field=playlist] { scrollbar-color: rgb(255 255 255 / .2) transparent; }
 .ff-music-playlist-rows { position: relative; }
 .ff-music [data-music-track] { position: absolute; inset-inline: 0; justify-content: flex-start; gap: .75rem; height: 42px; text-align: left; padding: 0 .5rem; }
-.ff-music-track-text { display: grid; min-width: 0; font-size: .75rem; }
+.ff-music-track-text { display: grid; grid-template-columns: minmax(0,1fr); min-width: 0; font-size: .75rem; }
 .ff-music-track-text > * { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .ff-music-track-text > span,.ff-music [data-music-field=status] { color: var(--subtle); font-size: .625rem; }
 .ff-music-track-text > span { color: #a3a3a3; }

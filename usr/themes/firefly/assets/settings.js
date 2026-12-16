@@ -21,14 +21,14 @@
     ['壁纸与特效','Wallpaper BannerImage MobileImage PresetWallpaper BannerPosition FullscreenLayout FullscreenPosition FullscreenBlurDesktop FullscreenBlurMobile WallpaperOpacity WallpaperCardOpacity WallpaperBlur WallpaperDim WallpaperCarousel DesktopSlides MobileSlides WallpaperEffect WallpaperSeconds WallpaperVideo WallpaperVideos WallpaperVideoOrder Waves MobileWaves Gradient MobileGradient GradientHeight Sakura SakuraCount SakuraOptions'],
     ['字体','CustomFonts BodyFont NavFont BannerTitleFont BannerSubFont CodeFont'],
     ['侧栏与资料卡','Sidebar TabletSidebar MobileSidebar SidebarOnPost SidebarEmptyWidth SidebarItems CalendarHeatmap Profile ProfilePreset Avatar ProfileBio ProfileLinks NoticeTitle Notice NoticeDismiss NoticeLinkEnabled NoticeLinkLabel NoticeLink NoticeExternal NoticeAbout'],
-    ['列表与归档','CategoryBar CategoryArchive CategoryShape TagShape FoldArchive ArchiveCompact Layout MobileLayout GridMasonry GridWidth GridCoverFull CoverPosition DescriptionLines TagsPosition TagsStyle TagCount CardPublished CardCategory CardTags CardWords CardMinutes StatsDate StatsWords StatsMinutes StatsIcons'],
+    ['列表与归档','CategoryBar CategoryArchive CategoryShape TagShape ArchivePageSize FoldArchive ArchiveCompact Layout MobileLayout GridMasonry GridWidth GridCoverFull CoverPosition DescriptionLines TagsPosition TagsStyle TagCount CardPublished CardCategory CardTags CardWords CardMinutes StatsDate StatsWords StatsMinutes StatsIcons'],
     ['封面与图片','CoverInPost CoverOverlay CoverLoading CoverRandom CoverSeed CoverSources CoverFallback MediaVariants MediaFormat MediaQuality ImageDomains'],
     ['阅读与评论','Toc Immersive ImmersiveDefault ImmersiveToc FloatingControls FloatingToc FloatingReader LastModified OutdatedDays PostNavigation RelatedPosts RandomPosts ArticleLicense ArticleLicenseName ArticleLicenseUrl ArticleLicenseIcon AjaxComments CommentReplyMail CommentMailFrom'],
     ['代码与图表','CodeFolding CodeFoldDefault CodeFoldThreshold CodeFoldPreview CodeLanguageBadge CodeLanguageLogo CodeLanguageLogoColor CodeLanguageLogoExclude RepositoryCards Callouts PythonAdmonitions DiagramLight DiagramDark PlantServer PlantScope PlantLight PlantDark'],
     ['音乐与跨页','PageNavigation MusicNavbar MusicSidebar MusicVolume MusicMode MusicLyrics MusicFloating MusicSource PresetTrack MusicPlaylist MetingServer MetingType MetingId MetingApi MetingFallbackApis MetingPublicAuth'],
     ['访客统计','Analytics AnalyticsAsk AnalyticsGa AnalyticsClarity AnalyticsUmami AnalyticsUmamiScript AnalyticsUmamiOutbound AnalyticsUmamiVitals AnalyticsUmamiReplay AnalyticsUmamiRecorder AnalyticsUmamiMask AnalyticsUmamiSample AnalyticsUmamiDuration AnalyticsUmamiBlock AnalyticsLa AnalyticsLaCk AnalyticsLaScript AnalyticsLaEvents AnalyticsLaRecord'],
     ['分享与收录','ShareMetadata ShareDefaultImage OgImages OgCover SharePoster Sitemap Robots Llms'],
-    ['页脚','Footer FooterNote FooterMarkup FooterLinks FooterOwner FooterFeeds'],
+    ['页脚','Footer FooterNote FooterMarkup FooterLinks FooterSeparator FooterOwner FooterFeeds'],
     ['其他','']
   ];
   form.classList.add('ff-config');

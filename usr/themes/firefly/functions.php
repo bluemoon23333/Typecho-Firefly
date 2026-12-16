@@ -316,6 +316,7 @@ function themeConfig($form)
     $form->addInput(new Text('ffFooterOwner',null,'','页脚署名','留空使用资料卡名称或站名。'));
     $form->addInput(new Textarea('ffFooterNote',null,'','页脚说明','显示为纯文字，可换行。'));
     $form->addInput(new Textarea('ffFooterMarkup',null,'','页脚格式化说明','支持 HTML 标题、段落、列表、图片和说明内链接。页脚链接会单独显示在说明与版权行之间。'));
+    $form->addInput(new Text('ffFooterSeparator',null,'','页脚链接分隔符','例如 | 或 · 。留空时只使用间距。'));
     $links = new Textarea('ffFooterLinks',null,'','页脚链接','每行填写 名称 | 地址 | 可选图标，最多 12 条。图标支持图片地址、站内路径或 Iconify 名称。');
     $links->addRule(static fn($value)=>\FireflyTheme\SiteChrome::links($value)!==null,'请输入有效的页脚链接，每行使用 名称 | 地址。');
     $form->addInput($links);
@@ -328,7 +329,10 @@ function themeConfig($form)
     $form->addInput(ff_select('ffCategoryShape',['rectangle'=>'圆角矩形','pill'=>'胶囊'],'rectangle','分类导航按钮形状'));
     $form->addInput(ff_select('ffTagShape',['pill'=>'主题色胶囊','pill-gray'=>'灰色胶囊','rectangle'=>'圆角矩形'],'pill','全站标签按钮样式'));
     $form->addInput(ff_select('ffArchiveCompact',$toggle,'on','归档页精简侧栏','隐藏分类、标签和日历组件，减少短列表下面的留白。'));
-    $form->addInput(ff_select('ffFoldArchive',$toggle,'on','默认折叠归档较早年份'));
+    $archiveSize = new Text('ffArchivePageSize',null,'30','归档每页文章数','1 至 100，填 0 时跟随 Typecho 阅读设置。');
+    $archiveSize->addRule(static fn($value)=>filter_var($value,FILTER_VALIDATE_INT,['options'=>['min_range'=>0,'max_range'=>100]])!==false,'请输入 0 至 100 的整数');
+    $form->addInput($archiveSize);
+    $form->addInput(ff_select('ffFoldArchive',$toggle,'off','默认折叠归档较早年份'));
     $form->addInput(ff_select('ffSidebar', ['both'=>'双侧','left'=>'左侧','right'=>'右侧','none'=>'关闭'], 'both', '侧栏布局'));
     $form->addInput(ff_select('ffTabletSidebar',['left'=>'左侧','right'=>'右侧'],'left','双侧栏的平板优先位置'));
     $form->addInput(ff_select('ffSidebarOnPost',$toggle,'on','文章页侧栏','关闭后同时隐藏普通阅读中的文章目录。'));

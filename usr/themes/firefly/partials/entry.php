@@ -77,7 +77,7 @@ if ($hasDirectoryData && $this->template === 'friends.php' && trim($bodyHtml) !=
 </div></article>
 <article class="card-base entry friend-notes"<?= $lang !== '' ? ' lang="'.ff_e($lang).'"' : '' ?>><div class="entry-inner">
 <?php endif; ?>
-<div class="prose" data-read data-callouts="<?= ff_e(ff_opt('ffCallouts','github')) ?>" data-toc-enabled="<?= $showToc ? 1 : 0 ?>"
+<div class="prose"<?= $this->is('page') && \FireflyTheme\PageNavigation::mediaGallery($bodyHtml) ? ' data-ff-gallery' : '' ?> data-read data-callouts="<?= ff_e(ff_opt('ffCallouts','github')) ?>" data-toc-enabled="<?= $showToc ? 1 : 0 ?>"
      data-immersive-default="<?= (int)($immersive && $this->is('post') && ff_opt('ffImmersiveDefault','off')==='on') ?>"
      data-code-fold="<?= (int)(ff_opt('ffCodeFolding','on')==='on') ?>" data-code-fold-default="<?= (int)(ff_opt('ffCodeFoldDefault','on')==='on') ?>"
      data-code-fold-threshold="<?= \FireflyTheme\Wallpaper::number('ffCodeFoldThreshold',15,1,500) ?>"

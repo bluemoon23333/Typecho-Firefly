@@ -10,11 +10,11 @@ use Widget\Options;
 if (!defined('__TYPECHO_ROOT_DIR__')) exit;
 
 /**
- * Typecho-Firefly 配套插件，提供即时搜索、文章置顶、评论回复通知、媒体处理和站点清单。
+ * Typecho-Firefly 配套插件，提供即时搜索、文章置顶、评论点赞与头像、回复通知、媒体处理和站点清单。
  *
  * @package FireflyCore
  * @author polaris2333
- * @version 1.0.1
+ * @version 1.0.2
  * @link https://blog.polaris2333.top/
  */
 class Plugin implements PluginInterface
@@ -28,6 +28,7 @@ class Plugin implements PluginInterface
         return [
             self::ROUTE=>[self::PATH,Module\Search::class],
             self::SEARCH_SUBMIT=>['/firefly/search/submit/',Module\Search::class],
+            Module\CommentExtras::ROUTE=>[Module\CommentExtras::PATH,Module\CommentExtras::class],
             Module\Media::ROUTE=>[Module\Media::PATH,Module\Media::class],
             Module\OgImage::ROUTE=>[Module\OgImage::PATH,Module\OgImage::class],
             Module\Repository::ROUTE=>[Module\Repository::PATH,Module\Repository::class],
@@ -41,6 +42,12 @@ class Plugin implements PluginInterface
             if (isset($routes[$name]) || in_array($route['url'] ?? '',array_column($routes,0),true)) {
                 throw new \Typecho\Plugin\Exception('FireflyCore 路由已被占用。');
             }
+        }
+        if (!Module\CommentExtras::install()) {
+            unset($routes[Module\CommentExtras::ROUTE]);
+        } else {
+            \Widget\Feedback::pluginHandle()->finishComment_20 = [Module\CommentExtras::class,'submitted'];
+            \Widget\Comments\Edit::pluginHandle()->finishDelete_20 = [Module\CommentExtras::class,'deleted'];
         }
         foreach ($routes as $name=>[$path,$widget]) {
             Helper::addRoute($name,$path,$widget,$name===self::SEARCH_SUBMIT ? 'submit' : 'respond','index');
@@ -114,6 +121,10 @@ class Plugin implements PluginInterface
             $capabilities['repository'] = [Module\Repository::class,'describe'];
             $capabilities['repositoryProtected'] = $capabilities['repository'];
             $capabilities['repositorySnapshot'] = [Module\RepositoryCache::class,'snapshot'];
+        }
+        $route = Options::alloc()->routingTable[Module\CommentExtras::ROUTE] ?? [];
+        if (($route['widget'] ?? '')===Module\CommentExtras::class) {
+            $capabilities['commentExtras'] = [Module\CommentExtras::class,'forPage'];
         }
         $capabilities['sitemap'] = Module\SiteFiles::sitemapUrl();
         return $capabilities;

@@ -21,9 +21,21 @@ function pageHead(doc) {
   return node === after ? elements : null;
 }
 
+const galleryScript = '#ff-page-shell article.entry .prose[data-ff-gallery] script';
+function mountGallery() {
+  const script = document.querySelector(galleryScript);
+  const container = script?.closest('.prose')?.querySelector('#media-gallery-app');
+  if (!container || container.querySelector('input')) return;
+  // Parsed documents have inert scripts. Only remount the server-verified gallery.
+  const active = document.createElement('script');
+  active.textContent = script.textContent;
+  script.replaceWith(active);
+}
+
 function hasForeignScripts(doc) {
   return Boolean(doc.querySelector('base')) || [...doc.scripts].some(script=>{
     if (script.matches('[data-ff-appearance],[data-ff-chrome-init],[data-ff-main],[type="application/ld+json"],[type="application/json"]')) return false;
+    if (!script.attributes.length && script.matches(galleryScript) && doc.querySelectorAll(galleryScript).length===1) return false;
     // Browser extensions and asynchronous SDKs in the live head are not page components.
     if (doc===document && (script.hasAttribute('data-ff-analytics-sdk')
       || /^(chrome|moz|safari-web)-extension:/.test(script.src)
@@ -501,6 +513,7 @@ export function installNavigation(dispose, mount, readingSession) {
     dispose();
     await replace(visit,args);
     reflectRoute(incoming,nextHead,previousHead);
+    mountGallery();
     const routeGridAnimation = layout.replace(visit.id,previousLayout);
     const reading = mount({scrollToInitialAnchor:false,categoryScrollLeft,routeGridAnimation});
     // Resolve generated headings and open their containers before Swup positions the page.

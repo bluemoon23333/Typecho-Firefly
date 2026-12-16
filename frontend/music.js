@@ -339,8 +339,8 @@ export function enhanceMusic(player) {
       artwork.append(image);
     }
     artwork.append(indicator);
-    name.textContent = track.name;
-    artist.textContent = track.artist;
+    name.title = name.textContent = track.name;
+    artist.title = artist.textContent = track.artist;
     button.type = 'button';
     button.dataset.musicTrack = position;
     details.append(name,artist);

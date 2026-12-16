@@ -17,7 +17,7 @@ if ($category) $summaries[] = ['categories',implode(' / ',\FireflyTheme\Timeline
 if ($uncategorized) $summaries[] = ['categories',ff_t('uncategorized')];
 $entries = $rows->toArray(['cid']);
 $taxonomies = \FireflyTheme\ListTaxonomy::load(array_map('intval',array_column($entries,'cid')),true,true);
-$foldYears = ff_opt('ffFoldArchive','on')==='on';
+$foldYears = ff_opt('ffFoldArchive','off')==='on';
 ?>
 <section class="card-base entry archive-panel" aria-labelledby="ff-archive-title">
 <h1 class="sr-only" id="ff-archive-title"><?= ff_e($this->is('single') ? \FireflyTheme\Navigation::pageHeading($this) : ff_t('archive')) ?></h1>

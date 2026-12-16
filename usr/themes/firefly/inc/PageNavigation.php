@@ -22,11 +22,24 @@ final class PageNavigation
     public static function protectResponse($archive): void
     {
         $privateSingle = $archive->is('single') && ($archive->allow('comment')
-            || (string)$archive->password !== '' || (int)Cookie::get('__typecho_unapproved_comment',0) > 0);
+            || (int)$archive->commentsNum > 0 || (string)$archive->password !== '' || (int)Cookie::get('__typecho_unapproved_comment',0) > 0);
         if (Request::getInstance()->getHeader('X-Requested-With')==='swup'
             || $archive->is('preview') || User::alloc()->hasLogin() || $privateSingle) {
             Response::getInstance()->setHeader('Cache-Control','private, no-store');
         }
+    }
+
+    // The Obsidian media gallery owns only its page container. Pin the renderer,
+    // allowing its JSON list to change without trusting other inline scripts.
+    public static function mediaGallery(string $html): bool
+    {
+        if (!str_contains($html,'id="media-gallery-app"') || substr_count(strtolower($html),'<script')!==1
+            || !preg_match('~<script>(.*?)</script>~s',$html,$script)) return false;
+        $source = trim(str_replace(["\r\n","\r"],"\n",$script[1]));
+        if (!preg_match('/var MEDIA_DATA = (\[.*\]);/',$source,$match,PREG_OFFSET_CAPTURE)) return false;
+        [$data,$offset] = $match[1];
+        return is_array(json_decode($data))
+            && hash('sha256',substr_replace($source,'[]',$offset,strlen($data)))==='27064cb1ed629280571f18ba4185a5c9105a1af617f3c7ab81dd7eede22e35af';
     }
 
     public static function revision(): string

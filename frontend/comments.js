@@ -23,6 +23,102 @@ function nativeDraft(form, mode) {
   } catch { /* The native form remains usable without browser storage. */ }
 }
 
+const expressions = {
+  emoji:'😀 😃 😄 😁 😆 😅 😂 🤣 😊 😇 🙂 🙃 😉 😌 😍 🥰 😘 😋 😜 🤪 🤗 🤭 😺 🤔 🙈 🤨 😐 😶 😏 😒 🙄 😔 😴 🤤 😷 🤧 🥵 🥶 🤯 🤠 🥳 😎 🤓 😲 🥺 😭 😱 😤 😡 🤫 👀 👋 🤝 🙏 👍 👏 💪 ✌️ 🙌 💯 ❤️ 🧡 💛 💚 💙 💜 💖 💔 🔥 ✨ 🎉 🎵 📚 ☕ 🍵 🍰 🍉 🌱 🌸 🌻 🌈 🌙 ⭐ 🐱 🐶 🐰 🦊 🐳'.split(' '),
+  faces:['(｡･ω･｡)ﾉ','( •̀ ω •́ )✧','(๑•̀ㅂ•́)و✧','(*´▽｀*)','(≧▽≦)','(づ｡◕‿‿◕｡)づ','(￣▽￣)~*','( • ̀ω•́ )b','ヾ(≧∇≦*)ゝ','(〃∀〃)','( ´ ▽ \x60 )ﾉ','(ง •̀_•́)ง','(=^･ω･^=)','ฅʕ•ᴥ•ʔฅ','(˘ω˘)💤','Σ(っ °Д °;)っ','(⊙_⊙)?','(・_・;)','(；´д｀)ゞ','(╥﹏╥)','ಥ_ಥ','(T_T)','(￣ヘ￣)','┐(´д｀)┌','(╯°□°)╯︵ ┻━┻','┬─┬ノ( º _ ºノ)'],
+};
+
+function setPicker(picker,open) {
+  picker.querySelector('.comment-panel').hidden=!open;
+  picker.querySelector('[data-picker-toggle]').setAttribute('aria-expanded',String(open));
+}
+
+function bindPickers(form,input,emoji) {
+  for (const picker of form.querySelectorAll('[data-picker]')) {
+    picker.hidden=false;
+    picker.querySelector('[data-picker-toggle]').addEventListener('click',()=>{
+      setPicker(picker,picker.querySelector('.comment-panel').hidden);
+    });
+  }
+  const grid=emoji.querySelector('.emoji-grid');
+  const render=set=>{
+    for (const tab of emoji.querySelectorAll('[data-set]')) tab.setAttribute('aria-pressed',String(tab.dataset.set===set));
+    grid.dataset.kind=set;
+    grid.replaceChildren(...expressions[set].map(value=>{
+      const button=document.createElement('button');
+      button.type='button';
+      button.textContent=value;
+      return button;
+    }));
+    grid.scrollTop=0;
+  };
+  render('emoji');
+  emoji.addEventListener('click',event=>{
+    const button=event.target.closest('button');
+    if (button?.dataset.set) render(button.dataset.set);
+    if (!button || !grid.contains(button)) return;
+    input.setRangeText(button.textContent,input.selectionStart,input.selectionEnd,'end');
+    input.dispatchEvent(new Event('input',{bubbles:true}));
+    setPicker(emoji,false);
+    input.focus({preventScroll:true});
+  });
+
+  const avatar=form.querySelector('[data-picker=avatar]');
+  if (!avatar) return;
+  const choice=form.elements.ff_avatar;
+  const buttons=[...avatar.querySelectorAll('[data-avatar]')];
+  const key='ff:avatar:'+form.closest('#comments').dataset.likeUrl;
+  const update=()=>{
+    const selected=buttons.find(button=>button.dataset.avatar===choice.value) || buttons[0];
+    choice.value=selected.dataset.avatar;
+    for (const button of buttons) button.setAttribute('aria-pressed',String(button===selected));
+    const name=form.elements.author?.value || form.dataset.author;
+    avatar.querySelector('[data-picker-toggle]').textContent=choice.value==='initial'
+      ? Array.from(name.trim())[0] || 'A' : choice.value ? selected.textContent : '👤';
+  };
+  try { choice.value=localStorage.getItem(key)||''; } catch { /* Optional preference. */ }
+  update();
+  form.elements.author?.addEventListener('input',update);
+  avatar.addEventListener('click',event=>{
+    const button=event.target.closest('[data-avatar]');
+    if (!button) return;
+    choice.value=button.dataset.avatar;
+    update();
+    try { localStorage.setItem(key,choice.value); } catch { /* Keep this form usable. */ }
+    setPicker(avatar,false);
+    avatar.querySelector('[data-picker-toggle]').focus();
+  });
+}
+
+async function likeComment(button,signal) {
+  const area=button.closest('#comments');
+  const notice=area.querySelector('.comment-notice');
+  const liked=button.getAttribute('aria-pressed')==='true';
+  button.disabled=true;
+  notice.textContent='';
+  const controller=new AbortController();
+  const abort=()=>controller.abort();
+  signal.addEventListener('abort',abort,{once:true});
+  const timer=setTimeout(abort,10000);
+  try {
+    const response=await fetch(area.dataset.likeUrl,{
+      method:'POST',mode:'same-origin',credentials:'same-origin',redirect:'error',signal:controller.signal,
+      headers:{'X-Firefly-Token':area.dataset.likeToken},
+      body:new URLSearchParams({cid:area.dataset.cid,coid:button.dataset.commentLike,like:liked?'0':'1'}),
+    });
+    const data=await response.json();
+    if (!response.ok || !Number.isInteger(data.likes) || data.liked!==(!liked)) throw new Error();
+    button.querySelector('[data-like-count]').textContent=data.likes;
+    button.setAttribute('aria-pressed',String(data.liked));
+  } catch {
+    if (!signal.aborted) notice.textContent=area.dataset.likeError;
+  } finally {
+    clearTimeout(timer);
+    signal.removeEventListener('abort',abort);
+    button.disabled=false;
+  }
+}
+
 function compose(form) {
   if (!form) return;
   const input=form.elements.text;
@@ -30,7 +126,7 @@ function compose(form) {
   const toggle=form.querySelector('[data-preview-toggle]');
   const emoji=form.querySelector('[data-emoji]');
   const length=form.querySelector('.comment-length');
-  if (!toggle||!preview||!emoji||!length||!input) return;
+  if (!toggle||!preview||!emoji?.querySelector('.emoji-grid')||!length||!input) return;
   const count=()=>{
     length.textContent=Array.from(input.value).length;
     toggle.disabled=!input.value.trim();
@@ -38,6 +134,7 @@ function compose(form) {
   const show=active=>{
     preview.hidden=!active;
     input.hidden=emoji.hidden=active;
+    setPicker(emoji,false);
     toggle.textContent=active?toggle.dataset.edit:toggle.dataset.preview;
     toggle.setAttribute('aria-pressed',String(active));
     if (active) preview.textContent=input.value;
@@ -48,12 +145,7 @@ function compose(form) {
   input.addEventListener('input',count);
   input.addEventListener('invalid',()=>show(false));
   toggle.addEventListener('click',()=>show(preview.hidden));
-  emoji.addEventListener('click',event=>{
-    if (!event.target.matches('button')) return;
-    input.setRangeText(event.target.textContent,input.selectionStart,input.selectionEnd,'end');
-    input.dispatchEvent(new Event('input',{bubbles:true}));
-    input.focus();
-  });
+  bindPickers(form,input,emoji);
   const subscribe=form.elements.ff_notify;
   const mail=form.elements.mail;
   if (subscribe && mail) {
@@ -86,6 +178,22 @@ export function enhanceComments(scope) {
   if (document.querySelector('[data-ff-comment-core]')) bindCoreComments(scope);
   nativeDraft(document.getElementById('comment-form'),'restore');
   compose(document.getElementById('comment-form'));
+  scope.listen(document,'click',event=>{
+    for (const panel of document.querySelectorAll('#comment-form .comment-panel:not([hidden])')) {
+      const picker=panel.closest('[data-picker]');
+      if (!picker.contains(event.target)) setPicker(picker,false);
+    }
+    const button=event.target.closest('#comments button[data-comment-like]');
+    if (button && !button.disabled) likeComment(button,scope.signal);
+  });
+  scope.listen(document,'keydown',event=>{
+    if (event.key!=='Escape') return;
+    const picker=document.querySelector('#comment-form [data-picker-toggle][aria-expanded=true]')?.closest('[data-picker]');
+    if (picker) {
+      setPicker(picker,false);
+      picker.querySelector('[data-picker-toggle]').focus();
+    }
+  });
   let pending = false;
   const fail = (form, message) => {
     form.dataset.native = '1';
@@ -102,7 +210,7 @@ export function enhanceComments(scope) {
     const area = form.closest('#comments');
     const fields = new FormData(form);
     // A site plugin can own extra fields and their submission lifecycle.
-    const supported = ['author','mail','url','text','parent','_','ff_notify'];
+    const supported = ['author','mail','url','text','parent','_','ff_notify','ff_avatar'];
     if ([...fields.keys()].some(key => !supported.includes(key))) {
       nativeDraft(form,'save');
       return;
