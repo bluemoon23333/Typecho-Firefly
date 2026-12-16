@@ -48,7 +48,8 @@ final class PageSettings
 
     public static function editor(): void
     {
-        if (!self::available()) return;
+        // Older themes depend on this hook. New themes load the editor with their page fields.
+        if (!self::available() || function_exists('ff_editor_assets')) return;
         $url = Options::alloc()->themeUrl('assets/page-editor.js','firefly');
         echo '<script defer src="'.htmlspecialchars($url,ENT_QUOTES,'UTF-8').'"></script>';
     }

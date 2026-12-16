@@ -1,7 +1,13 @@
 (()=>{
   const list=document.querySelector('#custom-field .fields');
   if (!list) return;
-  const groups=[
+  const pageData=list.querySelector('[name="fields[ff_page_data]"]');
+  const template=pageData && list.closest('form').querySelector('select[name=template]');
+  const groups=template ? [
+    ['页面内容','directory_description page_data'],
+    ['封面设置','cover cover_in_post'],
+    ['阅读与搜索','toc lang seo_description']
+  ] : [
     ['封面与摘要','cover cover_in_post excerpt pinned'],
     ['系列与标签','series series_order tag_order wiki_path'],
     ['阅读与搜索','toc outdated lang seo_description'],
@@ -23,24 +29,6 @@
       const row=field.closest('li.field');
       rows.append(row);
       if (name==='series_order') { field.type='number'; field.step=1; field.placeholder='例如 0、1、2'; }
-      if (name==='cover') {
-        field.placeholder='https://… 或 /usr/uploads/…';
-        const tools=document.createElement('div');
-        tools.className='ff-actions';
-        for(const [label,value] of [['随机封面','api'],['清空','']]) {
-          const button=document.createElement('button');
-          button.textContent=label;
-          button.className='btn';
-          button.type='button';
-          button.onclick=()=>{
-            field.value=value;
-            field.dispatchEvent(new Event('change',{bubbles:true}));
-            field.focus();
-          };
-          tools.append(button);
-        }
-        field.after(tools);
-      }
       if (name==='excerpt') {
         const counter=document.createElement('small');
         const update=()=>counter.textContent=Array.from(field.value).length+' 字';
@@ -51,5 +39,19 @@
       field.addEventListener('invalid',()=>group.open=true);
     }
     if (rows.children.length) grid.append(group);
+  }
+  if (template) {
+    const directory=pageData.closest('details');
+    const heading=directory.querySelector('summary');
+    directory.className='ff-directory-group';
+    const update=()=>{
+      const friends=template.value==='friends.php';
+      directory.hidden=!friends && template.value!=='sponsor.php';
+      heading.textContent=friends ? '友链管理' : '打赏管理';
+      if (!directory.hidden) directory.open=true;
+      else if (!grid.querySelector('details[open]:not([hidden])')) directory.nextElementSibling.open=true;
+    };
+    template.addEventListener('change',update);
+    update();
   }
 })();

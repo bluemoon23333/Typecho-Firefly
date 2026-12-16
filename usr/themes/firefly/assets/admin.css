@@ -57,3 +57,54 @@
   .ff-tabs input[type=search] { width:128px }
   .ff-section { padding-inline:12px }
 }
+
+/* Independent page fields share the post editor's panels. */
+.ff-post-settings [hidden],.ff-directory-row > .field-name,.ff-directory-row > .field-value > .description { display:none!important }
+.typecho-post-area #custom-field .fields .ff-directory-group > ul { grid-template-columns:minmax(0,1fr); gap:8px }
+.ff-directory-editor,.ff-directory-group { min-width:0 }
+.ff-directory-editor :is(label,p,summary) { font:inherit; color:var(--ff-text); margin:0 }
+.ff-directory-editor p { color:var(--ff-muted); font-size:13px; line-height:1.65; margin:6px 0 10px }
+.ff-directory-editor p:empty,.ff-directory-badge:empty { display:none }
+.ff-directory-editor .ff-actions { margin:10px 0; gap:8px }
+.ff-directory-editor .ff-check { display:inline-flex; align-items:center; gap:6px; font-size:13px; cursor:pointer }
+.ff-directory-editor .ff-check input { margin:0; accent-color:var(--ff-accent); width:16px; height:16px }
+.ff-directory-tools .btn { background:var(--ff-accent); color:white }
+.ff-directory-tools .btn:hover { background:#0d6357 }
+.ff-directory-tools label { margin-right:4px }
+.ff-directory-editor .ff-directory-item { margin-top:8px }
+.typecho-post-area #custom-field .fields .ff-directory-item > summary {
+  display:grid; grid-template-columns:38px minmax(0,1fr) auto 9px; align-items:center; gap:10px;
+  padding:10px 14px; color:var(--ff-text); background:#fff; list-style:none; font-weight:400;
+}
+.ff-directory-item summary::-webkit-details-marker { display:none }
+.ff-directory-item summary::after { content:''; grid-column:4; width:6px; height:6px; border:solid var(--ff-muted); border-width:0 1.5px 1.5px 0; transform:rotate(45deg); margin-top:-3px }
+.ff-directory-item[open] summary::after { transform:rotate(225deg); margin-top:3px }
+.typecho-post-area #custom-field .fields .ff-directory-item:is(:hover,[open]) > summary { background:var(--ff-fill) }
+.ff-directory-mark { display:grid; place-items:center; width:38px; height:38px; background:var(--ff-soft); font-size:17px; font-weight:600; color:var(--ff-accent); overflow:hidden; border-radius:10px }
+.ff-directory-mark img { width:38px; height:38px; object-fit:cover }
+.ff-directory-item summary :is(strong,span) { min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+.ff-directory-item summary :is(strong,span span) { display:block }
+.ff-directory-item summary span span { color:var(--ff-muted); font-size:12px }
+.ff-directory-badge { max-width:120px; color:var(--ff-accent); background:var(--ff-soft); padding:2px 8px; font-size:12px; border-radius:6px }
+.ff-inactive summary { opacity:.65 }
+.ff-directory-inputs { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr)); gap:12px; padding:14px 14px 2px }
+.ff-directory-inputs label { display:grid; gap:5px; min-width:0; font-size:13px; font-weight:500 }
+.ff-directory-inputs .ff-wide { grid-column:1 / -1 }
+.ff-directory-inputs .ff-check { display:flex; align-self:end; min-height:37px }
+.ff-directory-editor .ff-directory-item > .ff-actions { margin:12px 14px 14px }
+.ff-directory-editor .btn.ff-remove { margin-left:auto; color:#ae3841; background:#fff0f0 }
+.ff-directory-editor .btn.ff-remove:hover { color:white; background:#ae3841 }
+.ff-directory-editor .ff-directory-files { margin:14px 0 0; padding-top:12px; border-top:1px solid var(--ff-line) }
+.ff-directory-files .btn { font-size:12px }
+.ff-directory-editor .ff-directory-error { color:#a33937; padding:8px 10px; border-radius:6px; background:#fff0ee; overflow-wrap:anywhere }
+.ff-json-review details { margin:10px 0; overflow-wrap:anywhere }
+.ff-json-review :is(pre,h4) { margin:10px; max-height:200px; overflow:auto }
+@media(max-width:640px) {
+  .ff-directory-badge { max-width:60px }
+  .ff-directory-tools strong { flex-basis:100% }
+  .ff-directory-group .ff-actions .btn { padding-inline:8px }
+}
+
+.ff-cover-preview img { display:block; width:100%; max-width:420px; height:auto; max-height:220px; object-fit:contain; background:var(--ff-fill); border-radius:9px }
+.ff-post-settings .ff-cover-message { margin:6px 0; color:var(--ff-muted); font-size:13px; line-height:1.6; overflow-wrap:anywhere }
+.ff-cover-message:empty,.ff-cover-preview:empty { display:none }

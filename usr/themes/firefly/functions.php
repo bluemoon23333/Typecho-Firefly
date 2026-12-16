@@ -166,8 +166,8 @@ function themeConfig($form)
     $form->addInput($quality);
     $form->addInput(ff_select('ffCoverRandom',$toggle,'off','允许文章使用随机封面'));
     $form->addInput(ff_select('ffCoverSeed',$toggle,'off','随机封面使用文章种子',
-        '适合按查询参数返回图片的 API。在图源后附加与文章缩略名相关的 v 参数。图源地址需要原样发送时请保持关闭。'));
-    $coverSources = new Textarea('ffCoverSources',null,'','随机封面来源','每行一个 HTTP(S) 图片地址或站内绝对路径，最多 8 条，按顺序尝试。');
+        '仅对旧版 api 动态封面生效。在图源后附加与文章缩略名相关的 v 参数。固定封面不受影响。'));
+    $coverSources = new Textarea('ffCoverSources',null,'','随机封面来源','每行一个图源，最多 8 条。可填 https://t.alcy.cc/pc、固定图片地址或站内图片路径。编辑时随机选一个，读取成功后保存图片直链。旧版 api 仍按顺序尝试。');
     $coverSources->addRule(static fn($value)=>\FireflyTheme\Cover::urls($value)!==null,'请输入有效的图片地址，每行一个。');
     $form->addInput($coverSources);
     foreach (['ffCoverFallback'=>'封面加载失败时的图片','ffShareDefaultImage'=>'默认分享图'] as $key=>$label) {
@@ -491,17 +491,31 @@ function themeConfigHandle(array $settings, bool $initialize): void
 
 function ff_common_fields($layout)
 {
-    $layout->addItem(new Text('ff_cover',null,'','封面图片','填写 HTTP(S) 地址、站内绝对路径、attachment:附件编号，或 api 使用随机封面列表。'));
+    $cover = new Text('ff_cover',null,'','封面图片','填写 HTTP(S) 地址、站内绝对路径或 attachment:附件编号。随机封面会填入固定图片链接，保存后生效。');
+    if (ff_opt('ffCoverRandom','off')==='on') {
+        $sources = \FireflyTheme\Cover::urls(ff_opt('ffCoverSources')) ?? [];
+        $cover->input->setAttribute('data-cover-sources',ff_e(json_encode($sources,JSON_THROW_ON_ERROR)));
+    }
+    $layout->addItem($cover);
     $layout->addItem(new Select('ff_cover_in_post',['inherit'=>'跟随主题','on'=>'开启','off'=>'关闭'],'inherit','详情页显示封面'));
     $layout->addItem(new Text('ff_seo_description', null, '', '搜索引擎描述'));
     $layout->addItem(new Text('ff_lang', null, '', '内容语言', '例如 zh-CN、en'));
     $layout->addItem(new Select('ff_toc', ['inherit'=>'跟随主题','on'=>'开启','off'=>'关闭'], 'inherit', '正文目录'));
 }
 
+function ff_editor_assets(bool $page = false): string
+{
+    $url = static fn($name) => ff_e(ff_asset($name).'?v='.filemtime(__DIR__.'/assets/'.$name));
+    $html = '<link rel="stylesheet" href="'.$url('admin.css').'"><script defer src="'.$url('post-fields.js').'"></script>';
+    $html .= '<script defer src="'.$url('cover-editor.js').'"></script>';
+    if ($page) $html .= '<script defer src="'.$url('page-editor.js').'"></script>';
+    return $html;
+}
+
 function themePostFields($layout)
 {
     $layout->addItem(new Select('ff_outdated', ['inherit'=>'跟随主题','on'=>'开启','off'=>'关闭'], 'inherit', '文章过期提醒',
-        '<link rel="stylesheet" href="'.ff_e(ff_asset('admin.css')).'"><script defer src="'.ff_e(ff_asset('post-fields.js')).'"></script>'));
+        ff_editor_assets()));
     ff_common_fields($layout);
     $pin = new Checkbox('ff_pinned', ['1'=>'首页置顶'], null, '置顶', '启用 FireflyCore 后在文章列表分页前排序，包括静态首页另设的文章列表。');
     $pin->input->setAttribute('name','ff_pinned');
@@ -519,8 +533,8 @@ function themePostFields($layout)
 function themePageFields($layout)
 {
     ff_common_fields($layout);
-    $layout->addItem(new Text('ff_directory_description', null, '', '友链或打赏页说明', '显示在页面标题下方。留空时使用主题的默认翻译。'));
-    $layout->addItem(new Textarea('ff_page_data',null,'','页面数据 JSON','友链、打赏模板使用版本为 1 的 JSON。启用 FireflyCore 可使用条目编辑器并在保存时校验。'));
+    $layout->addItem(new Text('ff_directory_description', null, '', '页面简介', '显示在标题下方，留空使用默认说明。'));
+    $layout->addItem(new Textarea('ff_page_data',null,'','页面数据 JSON',ff_editor_assets(true)));
 }
 
 function themeInit($archive)

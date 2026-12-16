@@ -7,7 +7,11 @@ $enabled = static fn(array $row) => $row['enabled'] ?? true;
 if ($this->template==='friends.php'):
     $friends = Pages::orderedFriends($directoryData,(int)$this->cid,(int)$this->modified);
     $tags = [];
-    foreach ($friends as $friend) foreach ($friend['tags'] ?? [] as $tag) if ($tag !== '') $tags[] = $tag;
+    foreach ($friends as $i=>$friend) {
+        $types = array_map('trim',$friend['tags'] ?? []);
+        $friends[$i]['tags'] = array_values(array_unique(array_diff($types,[''])));
+        foreach ($friends[$i]['tags'] as $type) $tags[] = $type;
+    }
     $tags = array_unique($tags);
     sort($tags,SORT_STRING);
 ?>
@@ -23,9 +27,10 @@ if ($this->template==='friends.php'):
 <?php foreach ($friends as $friend): $description = $friend['desc'] ?? ''; $avatar = $friend['imgurl'] ?? ''; ?>
 <a class="friend-card" href="<?= ff_e($friend['siteurl']) ?>" target="_blank" rel="external noopener noreferrer" data-tags="<?= ff_e(json_encode($friend['tags']??[],JSON_UNESCAPED_UNICODE)) ?>">
 <span class="friend-avatar" aria-hidden="true">
-<img<?= \FireflyTheme\ImageReferrer::attribute($avatar) ?> src="<?= ff_e($avatar) ?>" alt="<?= ff_e($friend['title']) ?>" loading="lazy">
+<?php if ($avatar !== ''): ?><img<?= \FireflyTheme\ImageReferrer::attribute($avatar) ?> src="<?= ff_e($avatar) ?>" alt="" loading="lazy" decoding="async" data-directory-image><?php endif; ?>
+<span data-directory-fallback<?= $avatar !== '' ? ' hidden' : '' ?>><?= ff_e(mb_substr(trim($friend['title']),0,1)) ?></span>
 </span>
-<span class="friend-content"><strong><?= ff_e($friend['title']) ?></strong>
+<span class="friend-content"><strong title="<?= ff_e($friend['title']) ?>"><?= ff_e($friend['title']) ?></strong>
 <span class="friend-description" title="<?= ff_e($description) ?>"><?= ff_e($description) ?></span>
 <?php if (!empty($friend['tags'])): ?><span class="friend-card-tags"><?php foreach (array_slice($friend['tags'],0,3) as $tag): ?><small><?= ff_e($tag) ?></small><?php endforeach; ?></span><?php endif; ?></span>
 <span class="friend-arrow" aria-hidden="true"><?= BannerIcons::render('material-symbols:arrow-outward-rounded') ?></span></a>
