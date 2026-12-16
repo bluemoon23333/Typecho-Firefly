@@ -10,7 +10,7 @@
 
 ## 安装
 
-仓库主分支包含 1.0.4 的头像与表情更新。使用未发布的功能时，请从[主分支](https://github.com/bluemoon23333/Typecho-Firefly/archive/refs/heads/main.zip)解压出 `usr` 目录，按下方步骤安装。已安装旧版请先看[升级步骤](docs/guide.md#升级与备份)。
+仓库主分支包含 1.0.5 的评论头像与导航修复。使用未发布的功能时，请从[主分支](https://github.com/bluemoon23333/Typecho-Firefly/archive/refs/heads/main.zip)解压出 `usr` 目录，按下方步骤安装。已安装旧版请先看[升级步骤](docs/guide.md#升级与备份)。
 
 1. 备份站点后，将发行包中的 `usr` 合并到 Typecho 根目录。已有站点请保留自己的上传目录、主题和其他插件。
 2. 在 **控制台 → 外观** 启用 **Typecho-Firefly**，在 **控制台 → 插件** 启用 **FireflyCore**。

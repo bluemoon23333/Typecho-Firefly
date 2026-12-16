@@ -133,7 +133,8 @@ final class Navigation
         $custom = self::parse(ff_opt('ffNavItems'));
         if ($custom !== null) {
             $current = self::urlIdentity($archive->request->getRequestUrl());
-            return array_merge([$home],self::resolve($custom,$pages,$current));
+            $origin = self::urlIdentity($home['url'])['origin'] ?? null;
+            return array_merge([$home],self::resolve($custom,$pages,$current,$origin));
         }
         return [$home,...self::automatic($pages)];
     }
@@ -180,11 +181,14 @@ final class Navigation
         // Typecho routes and archive filters can share a path and differ only by query.
         parse_str($parts['query'] ?? '',$query);
         ksort($query);
-        return [$scheme,$host,$parts['port'] ?? ($scheme === 'https' ? 443 : 80),
-            rtrim(rawurldecode($parts['path'] ?? '/'),'/'),$query];
+        return [
+            'origin'=>[$scheme,$host,$parts['port'] ?? ($scheme === 'https' ? 443 : 80)],
+            'path'=>rtrim(rawurldecode($parts['path'] ?? '/'),'/'),
+            'query'=>$query,
+        ];
     }
 
-    private static function resolve(array $items,array $pages,?array $current): array
+    private static function resolve(array $items,array $pages,?array $current,?array $origin): array
     {
         $result = [];
         foreach ($items as $item) {
@@ -194,12 +198,14 @@ final class Navigation
                 if (trim($item['name'] ?? '') !== '') $page['name'] = $item['name'];
                 $result[] = $page + array_intersect_key($item,['icon'=>true]);
             } elseif (isset($item['children'])) {
-                $children = self::resolve($item['children'],$pages,$current);
+                $children = self::resolve($item['children'],$pages,$current,$origin);
                 if ($children) $result[] = ['name'=>$item['name'],'children'=>$children] + array_intersect_key($item,['icon'=>true]);
             } else {
                 $url = Pages::url($item['url']);
                 $item['url'] = $url[0]==='/' ? rtrim(ff_opt('siteUrl'),'/').$url : $url;
-                $item['current'] = $current !== null && self::urlIdentity($item['url']) === $current;
+                $target = self::urlIdentity($item['url']);
+                $item['current'] = $current !== null && $target === $current;
+                $item['external'] = $url[0]!=='/' && ($target['origin'] ?? null)!==$origin;
                 $result[] = $item;
             }
         }

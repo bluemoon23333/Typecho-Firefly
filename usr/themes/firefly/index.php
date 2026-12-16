@@ -5,7 +5,7 @@
  *
  * @package Typecho-Firefly
  * @author polaris2333
- * @version 1.0.4
+ * @version 1.0.5
  * @link https://blog.polaris2333.top/
  */
 if (!defined('__TYPECHO_ROOT_DIR__')) exit;
