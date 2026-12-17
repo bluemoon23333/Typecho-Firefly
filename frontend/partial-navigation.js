@@ -143,7 +143,7 @@ function navigationLayout(base, index, hasHomeLayout) {
 
       const grid = document.getElementById('main-grid');
       const hero = grid.previousElementSibling;
-      const previous = (hero?.matches('.hero') ? hero.getBoundingClientRect().height : 0)
+      const previous = (hero?.matches('.hero,.post-lead') ? hero.getBoundingClientRect().height : 0)
         + parseFloat(getComputedStyle(grid).marginTop);
       const space = home ? '--wall-home-height' : '--wall-inner-gap';
       // Measure the other route's offset with the same responsive sizes as the page layout.

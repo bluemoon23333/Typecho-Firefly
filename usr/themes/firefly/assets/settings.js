@@ -18,11 +18,11 @@
     ['导航与搜索','NavbarMode NavbarWidth NavbarAlign NavbarTitle NavbarTint NavbarIcon Logo LogoDark BannerNavGlass BannerNavBlur FullscreenNavGlass FullscreenNavBlur NavbarSearch SearchColor SearchDarkColor SearchOpacity NavItems NavSourceLinks'],
     ['页面绑定','PageArchiveCid PageCategoriesCid PageTagsCid PageSeriesCid PageRssCid PageFriendsCid PageGuestbookCid PageSponsorCid PageAboutCid FriendsPage GuestbookPage SponsorPage SponsorCid'],
     ['横幅','BannerText BannerTitle BannerTitleSize BannerSub BannerSubSize BannerSubtitles BannerTypewriter BannerTypeControls BannerTypeSpeed BannerDeleteSpeed BannerTypePause BannerPostInfo BannerLinksEnabled BannerLinks MaskEmail'],
-    ['壁纸与特效','Wallpaper BannerImage MobileImage PresetWallpaper BannerPosition FullscreenLayout FullscreenPosition FullscreenBlurDesktop FullscreenBlurMobile WallpaperOpacity WallpaperCardOpacity WallpaperBlur WallpaperDim WallpaperCarousel DesktopSlides MobileSlides WallpaperEffect WallpaperSeconds WallpaperVideo WallpaperVideos WallpaperVideoOrder Waves MobileWaves Gradient MobileGradient GradientHeight Sakura SakuraCount SakuraOptions'],
+    ['壁纸与特效','Wallpaper BannerImage MobileImage PresetWallpaper BannerPosition FullscreenLayout FullscreenPosts FullscreenPosition FullscreenBlurDesktop FullscreenBlurMobile WallpaperOpacity WallpaperCardOpacity WallpaperBlur WallpaperDim WallpaperCarousel DesktopSlides MobileSlides WallpaperEffect WallpaperSeconds WallpaperVideo WallpaperVideos WallpaperVideoOrder Waves MobileWaves Gradient MobileGradient GradientHeight Sakura SakuraCount SakuraOptions'],
     ['字体','CustomFonts BodyFont NavFont BannerTitleFont BannerSubFont CodeFont'],
     ['侧栏与资料卡','Sidebar TabletSidebar MobileSidebar SidebarOnPost SidebarEmptyWidth SidebarItems CalendarHeatmap Profile ProfilePreset Avatar ProfileBio ProfileLinks NoticeTitle Notice NoticeDismiss NoticeLinkEnabled NoticeLinkLabel NoticeLink NoticeExternal NoticeAbout'],
     ['列表与归档','CategoryBar CategoryArchive CategoryShape TagShape ArchivePageSize FoldArchive ArchiveCompact Layout MobileLayout GridMasonry GridWidth GridCoverFull CoverPosition DescriptionLines TagsPosition TagsStyle TagCount CardPublished CardCategory CardTags CardWords CardMinutes StatsDate StatsWords StatsMinutes StatsIcons'],
-    ['封面与图片','CoverInPost CoverOverlay CoverLoading CoverRandom CoverSeed CoverSources CoverFallback MediaVariants MediaFormat MediaQuality ImageDomains'],
+    ['封面与图片','CoverInPost CoverWallpaper CoverOverlay PostLeadAlign CoverLoading CoverRandom CoverSeed CoverSources CoverFallback MediaVariants MediaLibrary MediaFormat MediaWidths MediaWebpQuality MediaAvifQuality MediaMasterQuality ImageDomains'],
     ['阅读与评论','Toc Immersive ImmersiveDefault ImmersiveToc FloatingControls FloatingToc FloatingReader LastModified OutdatedDays PostNavigation RelatedPosts RandomPosts ArticleLicense ArticleLicenseName ArticleLicenseUrl ArticleLicenseIcon AjaxComments CommentAvatar CommentRandomAvatar CommentAvatarCount CommentAvatarSize CommentAvatarCooldown CommentReplyMail CommentMailFrom'],
     ['代码与图表','CodeFolding CodeFoldDefault CodeFoldThreshold CodeFoldPreview CodeLanguageBadge CodeLanguageLogo CodeLanguageLogoColor CodeLanguageLogoExclude RepositoryCards Callouts PythonAdmonitions DiagramLight DiagramDark PlantServer PlantScope PlantLight PlantDark'],
     ['音乐与跨页','PageNavigation MusicNavbar MusicSidebar MusicVolume MusicMode MusicLyrics MusicFloating MusicSource PresetTrack MusicPlaylist MetingServer MetingType MetingId MetingApi MetingFallbackApis MetingPublicAuth'],
@@ -119,6 +119,38 @@
       const row=field.closest('ul');
       section.rows.push([row,(label+' '+key+' '+row.querySelector('label')?.textContent+' '+(row.querySelector('.description')?.textContent||'')).toLowerCase()]);
       panel.append(row);
+      if (key==='ffMediaWidths') {
+        const tools=make('div','','ff-media-widths');
+        const update=()=>{
+          tools.replaceChildren();
+          const widths=field.value.trim().split(/[\s,，]+/).filter(Boolean);
+          const apply=values=>{
+            field.value=values.join(', ');
+            field.dispatchEvent(new Event('input',{bubbles:true}));
+          };
+          for (const [index,width] of widths.slice(0,8).entries()) {
+            const chip=button(width+' px ×',()=>apply(widths.filter((_,i)=>index!==i)));
+            chip.setAttribute('aria-label','移除 '+width+' 像素档位');
+            chip.disabled=widths.length===1;
+            tools.append(chip);
+          }
+          const add=button('添加档位',()=>{
+            const value=prompt('新档位宽度（64–4096 像素）','');
+            if (value===null) return;
+            if (!/^[1-9]\d{1,3}$/.test(value)||value<64||value>4096||widths.includes(value)) {
+              alert('请填写不重复的 64–4096 像素整数。');
+              return;
+            }
+            apply([...widths,value].sort((a,b)=>a-b));
+          });
+          add.disabled=widths.length>=8;
+          tools.append(add,button('恢复默认',()=>apply([480,828,1280,1600])));
+        };
+        field.after(tools);
+        field.addEventListener('input',update);
+        field.addEventListener('change',update);
+        update();
+      }
       if (/^ffSearch(Dark)?Color$/.test(key)) {
         const swatch=Object.assign(make('input'),{type:'color',value:field.value});
         swatch.setAttribute('aria-label','选择搜索框底色');

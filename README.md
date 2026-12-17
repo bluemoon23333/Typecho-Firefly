@@ -1,22 +1,41 @@
 # Typecho-Firefly
 
-把 [Firefly](https://github.com/CuteLeaf/Firefly) 的卡片布局、动态横幅和阅读体验带到 Typecho。文章、独立页面和评论都由 Typecho 管理，修改外观后保存即可生效。
+为 Typecho 1.3 移植的 [Firefly](https://github.com/CuteLeaf/Firefly) 博客主题。用后台配置首页、文章封面和独立页面，保留 Typecho 原生写作与评论流程。配套插件 FireflyCore 提供本地图片优化、即时搜索和评论互动。
 
-[下载安装包](https://github.com/bluemoon23333/Typecho-Firefly/releases/latest) · [移植版配置指南](docs/guide.md) · [个人网站](https://blog.polaris2333.top/) · [Firefly 原版文档](https://docs-firefly.cuteleaf.cn/)
+[下载 2.0.0 安装包](https://github.com/bluemoon23333/Typecho-Firefly/releases/download/v2.0.0/Typecho-Firefly-2.0.0.zip) · [发布记录](https://github.com/bluemoon23333/Typecho-Firefly/releases) · [升级与备份](docs/guide.md#升级与备份) · [配置指南](docs/guide.md) · [个人网站](https://blog.polaris2333.top/)
 
-![Firefly 原版示例站的桌面布局](usr/themes/firefly/screenshot.png)
+![Typecho-Firefly 2.0 文章页，标题、摘要和阅读信息置于封面上方](docs/images/article.jpg)
 
-*上图来自 [Firefly 示例站](https://firefly.cuteleaf.cn/)。安装包保留站点自己的内容，壁纸、头像、歌单等可在后台设置。*
+## 2.0 新功能
+
+| 功能 | 在哪里使用 |
+| --- | --- |
+| [本地附件图片优化](docs/guide.md#本地附件图片优化) | 在「管理 → 文件」查看各档图片，单张处理或批量更新历史附件。正文按屏幕选取 AVIF 或 WebP，灯箱打开原尺寸主图 |
+| [首页最新文章叠卡](docs/guide.md#全屏最新文章叠卡) | 在「壁纸与特效」开启全屏叠卡，展示最近五篇公开文章，支持鼠标、触屏和键盘 |
+| [文章封面与标题](docs/guide.md#详情封面与文章标题) | 在「封面与图片」让文章封面替换当前页壁纸，选择标题、摘要和阅读信息的布局与对齐方式 |
+
+![全屏首页的最新文章叠卡](docs/images/home.jpg)
+
+### 旧文章的图片怎么处理
+
+「附件图片预生成与替换」默认关闭。开启后，新上传的本地图片自动生成多个尺寸，WebP、AVIF 和原尺寸 WebP 主图的质量可以分别设置。历史文章无需逐篇编辑。每张图片仍对应一条附件记录，外链和未登记的文件不参与处理。
+
+> [!WARNING]
+> 转换成功会删除非 WebP 源文件，保留同分辨率的有损 WebP 主图。已有 WebP 主图保持原样。请先在站外备份数据库和上传目录，用单张附件检查显示效果及旧直链，再开始批量处理。详见[迁移与回退说明](docs/guide.md#本地附件图片优化)。
+
+![文件管理中每张图片的预生成状态](docs/images/attachments.png)
 
 ## 安装
 
-主分支 1.0.7 更新了[友链与独立页面编辑器](docs/guide.md#友链管理)，支持[随机选取并固定封面](docs/guide.md#随机封面)。使用未发布的功能时，请从[主分支](https://github.com/bluemoon23333/Typecho-Firefly/archive/refs/heads/main.zip)解压出 `usr` 目录，按下方步骤安装。已安装旧版请先看[升级步骤](docs/guide.md#升级与备份)。
+在 [Releases](https://github.com/bluemoon23333/Typecho-Firefly/releases/latest) 下载 **Typecho-Firefly-2.0.0.zip**。安装包内含主题、FireflyCore 和编译好的前端资源，服务器无需安装 Node.js。
 
 1. 备份站点后，将发行包中的 `usr` 合并到 Typecho 根目录。已有站点请保留自己的上传目录、主题和其他插件。
 2. 在 **控制台 → 外观** 启用 **Typecho-Firefly**，在 **控制台 → 插件** 启用 **FireflyCore**。
 3. 打开 **设置外观**，预览并初始化需要的独立页面，随后调整导航、资料卡和壁纸。
 
-已测试环境为 Typecho 1.3.0、PHP 8.3、MySQL 8.0。安装包包含编译资源，无需在服务器安装 Node.js。旧版升级请先看[升级步骤](docs/guide.md#升级与备份)。
+**从 1.x 升级**时，请先停用旧 FireflyCore，替换主题与插件两个目录，再启用 FireflyCore 以注册新路由和管理页功能。升级本身不会转换历史图片。[完整升级步骤](docs/guide.md#升级与备份)
+
+2.0.0 安装包在 Typecho 1.3.0、PHP 8.3 和 SQLite 环境验证。启用附件优化需要 PHP GD 支持 WebP，生成 AVIF 还需要相应编解码能力。带 EXIF 的 JPEG 需要 PHP exif 扩展。
 
 ## 在 Typecho 上使用
 

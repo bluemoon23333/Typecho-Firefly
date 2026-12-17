@@ -641,8 +641,11 @@
 .ff-photo-flow figcaption strong { color: inherit; font-weight: 600; }
 .ff-photo { display: inline-block; max-width: 100%; padding: 0; border: 0; background: transparent; cursor: zoom-in; }
 .ff-photo:is(:hover,:active) { background: transparent; }
-.prose :is(p,li):has(> :is(img,.ff-photo), > a > img) { line-height: 1.75; }
-.prose :where(p,li) > :is(img,.ff-photo),.prose :where(p,li) > a > img {
+.prose .ff-attachment { display: contents; }
+.prose .ff-attachment > img { display: block; border-radius: .75rem; }
+.prose :is(p,li):has(> :is(img,.ff-photo,.ff-attachment), > a > img) { line-height: 1.75; }
+.prose :where(p,li) > :is(img,.ff-photo),.prose :where(p,li) > a > img,
+.prose :where(p,li) > .ff-attachment > img,.prose :where(p,li) > a > .ff-attachment > img {
   display: block;
   margin-block: 2em;
   vertical-align: middle;

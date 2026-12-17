@@ -30,7 +30,7 @@ function themeConfig($form)
             JSON_HEX_TAG | JSON_INVALID_UTF8_SUBSTITUTE | JSON_THROW_ON_ERROR);
         $form->addItem((new Layout('div'))->html('<link rel="stylesheet" href="'.ff_e(ff_asset('admin.css')).'">'
             .'<script type="application/json" id="ff-editor-data">'.$data.'</script>'
-            .'<script defer src="'.ff_e(ff_asset('settings.js')).'"></script>'));
+            .'<script defer src="'.ff_e(ff_asset('settings.js').'?v='.filemtime(__DIR__.'/assets/settings.js')).'"></script>'));
         require_once __DIR__.'/inc/NavigationSetup.php';
         $plan = NavigationSetup::plan($saved);
         ob_start();
@@ -77,6 +77,8 @@ function themeConfig($form)
     $form->addInput(ff_select('ffPresetWallpaper',$toggle,'off','内置手机示例壁纸','仅在桌面和手机均未配置壁纸时使用。'));
     $form->addInput(ff_select('ffFullscreenLayout',['classic'=>'经典全屏','hero'=>'固定首屏'],
         \FireflyTheme\Wallpaper::fullscreenLayout(),'全屏壁纸布局'));
+    $form->addInput(ff_select('ffFullscreenPosts',$toggle,'off','全屏最新文章叠卡',
+        '仅在首页使用「全屏首屏」壁纸时显示最近 5 篇公开文章。鼠标横向移动或在卡片上左右滑动可切换，点击打开文章。'));
     $form->addInput(ff_select('ffWallpaperCarousel',$toggle,'off','壁纸轮播','在横幅和全屏中使用。访客可暂停轮播。'));
     $form->addInput(ff_select('ffWallpaperEffect',['fade'=>'淡入淡出','zoom'=>'缩放','slide'=>'滑动','kenburns'=>'缓慢缩放'],
         'zoom','壁纸轮播过渡'));
@@ -156,14 +158,36 @@ function themeConfig($form)
         $form->addInput($color);
     }
     $form->addInput(ff_select('ffCoverInPost',$toggle,'on','文章详情封面'));
-    $form->addInput(ff_select('ffCoverOverlay',$toggle,'off','文章标题与元信息叠加到封面'));
+    $form->addInput(ff_select('ffCoverWallpaper',$toggle,'off','详情封面替换壁纸',
+        '文章和独立页面开启详情封面后可使用。封面仅在壁纸显示，正文不重复放图。没有封面时沿用站点壁纸，单篇可在自定义字段中覆盖。'));
+    $form->addInput(ff_select('ffCoverOverlay',['off'=>'正文内显示','on'=>'叠加到封面','wallpaper'=>'融入壁纸'],
+        'off','文章标题与元信息布局','「融入壁纸」扩展文章顶部区域，显示标题、摘要和阅读信息。可单独使用站点壁纸，也可配合「详情封面替换壁纸」。'));
+    $form->addInput(ff_select('ffPostLeadAlign',['left'=>'左对齐','center'=>'居中'],
+        'left','壁纸标题与摘要对齐方式','只在文章标题显示于壁纸上时生效。分类、阅读信息和标签跟随标题对齐。'));
     $form->addInput(ff_select('ffCoverLoading',$toggle,'off','封面加载提示'));
     $form->addInput(ff_select('ffMediaVariants',$toggle,'on','附件封面缩略图与低清预览','启用 FireflyCore 并配置本地图像处理后生效。'));
-    $form->addInput(ff_select('ffMediaFormat',['auto'=>'自动选择','webp'=>'WebP','avif'=>'AVIF'],'auto','附件缩略图格式'));
-    $quality = new Text('ffMediaQuality',null,'','附件缩略图质量','填写 1 至 100。留空沿用每种格式的默认质量。');
-    $quality->addRule(static fn($value)=>filter_var($value,FILTER_VALIDATE_INT,['options'=>['min_range'=>1,'max_range'=>100]])!==false,
-        '请输入 1 至 100 的整数。');
-    $form->addInput($quality);
+    $form->addInput(ff_select('ffMediaLibrary',$toggle,'off','附件图片预生成与替换',
+        '需启用新版 FireflyCore。开启后上传时生成各档图片，校验通过后以原尺寸 WebP 替换源文件并删除旧文件。已有 WebP 主图保持不变。旧直链需另配服务器回退，请先备份。历史附件到「管理 → 文件」处理。'));
+    $form->addInput(ff_select('ffMediaFormat',['auto'=>'自动选择','webp'=>'WebP','avif'=>'AVIF'],'auto','附件缩略图格式',
+        '自动生成服务器支持的两种格式。原尺寸主图始终使用 WebP。更改后可在文件管理中更新历史附件。'));
+    $widths = new Text('ffMediaWidths',null,'480, 828, 1280, 1600','预生成宽度档位',
+        '每个宽度代表一档，填写 1 至 8 个不同的 64–4096 像素整数，用逗号分隔。等比缩放，不放大小图。');
+    $widths->addRule('required','请至少填写一档宽度。')->addRule(static function ($value) {
+        $list = preg_split('/[\s,，]+/u',trim((string)$value));
+        if (!$list || count($list)>8 || count(array_unique($list))!==count($list)) return false;
+        foreach ($list as $width) {
+            if (!preg_match('/^[1-9]\d{1,3}$/D',$width) || $width<64 || $width>4096) return false;
+        }
+        return true;
+    },'请填写 1 至 8 个不同的 64–4096 像素整数。');
+    $form->addInput($widths);
+    foreach (['Webp'=>['WebP 缩略图质量',82],'Avif'=>['AVIF 缩略图质量',52],'Master'=>['原尺寸 WebP 质量',92]] as $key=>[$label,$default]) {
+        $quality = new Text('ffMedia'.$key.'Quality',null,(string)$default,$label,
+            '填写 1 至 100。'.($key==='Master'?'仅用于首次转换非 WebP 源文件，调整后不重复压缩已转换的主图。':'调整后可批量更新预生成图片。'));
+        $quality->addRule('required','请填写图片质量。')->addRule(static fn($value)=>filter_var($value,FILTER_VALIDATE_INT,
+            ['options'=>['min_range'=>1,'max_range'=>100]])!==false,'请输入 1 至 100 的整数。');
+        $form->addInput($quality);
+    }
     $form->addInput(ff_select('ffCoverRandom',$toggle,'off','允许文章使用随机封面'));
     $form->addInput(ff_select('ffCoverSeed',$toggle,'off','随机封面使用文章种子',
         '仅对旧版 api 动态封面生效。在图源后附加与文章缩略名相关的 v 参数。固定封面不受影响。'));
@@ -498,6 +522,8 @@ function ff_common_fields($layout)
     }
     $layout->addItem($cover);
     $layout->addItem(new Select('ff_cover_in_post',['inherit'=>'跟随主题','on'=>'开启','off'=>'关闭'],'inherit','详情页显示封面'));
+    $layout->addItem(new Select('ff_cover_wallpaper',['inherit'=>'跟随主题','on'=>'开启','off'=>'关闭'],'inherit','详情封面替换壁纸',
+        '仅在本页显示封面且已设置封面图片时生效。'));
     $layout->addItem(new Text('ff_seo_description', null, '', '搜索引擎描述'));
     $layout->addItem(new Text('ff_lang', null, '', '内容语言', '例如 zh-CN、en'));
     $layout->addItem(new Select('ff_toc', ['inherit'=>'跟随主题','on'=>'开启','off'=>'关闭'], 'inherit', '正文目录'));

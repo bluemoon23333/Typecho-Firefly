@@ -1,0 +1,140 @@
+/* Keep the heading in normal flow so a long title can enlarge the backdrop. */
+.post-lead {
+  --lead-overlap: clamp(5rem,12vh,9.5rem);
+  position: relative;
+  color: white;
+  text-shadow: 0 2px 12px #0a102566;
+}
+.post-lead-inner {
+  grid-area: content;
+  container-type: inline-size;
+  min-width: 0;
+  width: 100%;
+  min-height: clamp(21rem,calc(65svh - 4.5rem),40rem);
+  display: flex;
+  flex-direction: column;
+  justify-content: end;
+  align-items: flex-start;
+  gap: 1.15rem;
+  padding: 3.5rem 0 clamp(2rem,5.5vh,4rem);
+}
+.post-lead[data-align=center] .post-lead-inner {
+  grid-area: 1 / 1 / 2 / -1;
+  justify-self: center;
+  max-width: 56rem;
+  align-items: center;
+  text-align: center;
+}
+.post-lead[data-align=center] :is(.post-lead-path,.post-lead-meta) { justify-content: center; }
+.post-lead h1 {
+  font: 750 clamp(2.125rem,min(7.5cqi,4.1vw),3.75rem)/1.22 var(--ff-title-font,system-ui,sans-serif);
+  letter-spacing: -.035em;
+  text-wrap: balance;
+  max-width: 100%;
+}
+.post-lead p {
+  font-size: clamp(1rem,2.55cqi,1.2rem);
+  line-height: 1.7;
+  color: #ffffffe6;
+  max-width: min(100%,50rem);
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden;
+}
+.post-lead-path,.post-lead-meta {
+  display: flex; flex-wrap: wrap; align-items: center; gap: .6rem;
+  max-width: 100%; font-size: .9rem; font-weight: 500;
+}
+.post-lead-path > span { opacity: .8; }
+.post-lead-meta { margin-top: .45rem; font-size: .875rem; }
+.post-lead-tags {
+  margin-top: -.55rem;
+  width: 100%;
+  max-width: 56rem;
+  font-size: .875rem;
+}
+.post-tag-scroll {
+  display: flex; gap: .5rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  scroll-padding-inline: 2rem;
+  mask-image: linear-gradient(to right,transparent,#000 var(--fade-left,0px),#000 calc(100% - var(--fade-right,0px)),transparent);
+}
+.post-lead-tags[data-left] { --fade-left: 2rem; }
+.post-lead-tags[data-right] { --fade-right: 2rem; }
+/* Auto margins collapse when the row overflows, leaving the first tag reachable. */
+.post-lead[data-align=center] .post-tag-scroll a:first-child { margin-inline-start: auto; }
+.post-lead[data-align=center] .post-tag-scroll a:last-child { margin-inline-end: auto; }
+.post-lead :is(a,.post-lead-meta > span) {
+  display: inline-flex; gap: .4rem; align-items: center; max-width: 100%;
+  background: #18223740; border: 1px solid #ffffff36; backdrop-filter: blur(10px);
+  border-radius: 2rem; padding: .35rem .85rem;
+  line-height: 1.45;
+}
+.post-lead .post-tag-scroll a {
+  flex: none; max-width: none; white-space: nowrap;
+  padding-block: .28rem;
+  background: #ffffff12; border-color: #ffffff40;
+  outline-offset: -3px;
+}
+.post-lead a:is(:hover,:focus-visible) {
+  color: white; background: color-mix(in srgb,var(--primary) 40%,#152231);
+  border-color: var(--primary);
+}
+.post-lead svg { width: 1.15em; height: 1.15em; flex: none; }
+:root[data-wall=fullscreen][data-fullscreen=classic] .is-inner .post-lead .inner-wall-cue { display: none; }
+html[data-wall] .is-inner .post-lead + #main-grid { margin-top: 0; }
+.post-lead + #main-grid .entry-post .entry-inner > :first-child { margin-block-start: 0; }
+
+/* Banner and classic layouts end just behind the first row of cards. */
+:root:is([data-wall=banner],[data-wall=fullscreen][data-fullscreen=classic]) .is-inner:not(.immersive) .post-lead .wallpaper {
+  display: block;
+  top: -4.5rem;
+  height: calc(100% + 4.5rem + var(--lead-overlap));
+  transform: none;
+}
+:root:not([data-wall=none]) body:not(.immersive) .post-lead::after {
+  content: ""; pointer-events: none; position: absolute; z-index: -1;
+  inset: -4.5rem 0 calc(-1 * var(--lead-overlap));
+  background: linear-gradient(to top,transparent,rgba(10,18,36,.72) var(--lead-overlap),rgba(12,20,41,.44) 56%,transparent);
+}
+[data-wall=fullscreen][data-fullscreen=hero] .post-lead .wallpaper { --wall-current-blur: 0px; }
+.post-lead .wallpaper-cover img { object-position: center; }
+.post-lead:has([data-video-playing]) .post-lead-inner { visibility: hidden; }
+.post-lead:has([data-video-playing])::after { opacity: 0; }
+html.is-changing .post-lead-inner { transition: opacity 120ms ease-out; }
+html.is-animating .post-lead-inner { opacity: 0; }
+
+@media (max-width:1023px) {
+  /* Regular detail pages normally hide the banner at these widths. */
+  :root:is([data-wall=banner],[data-wall=fullscreen][data-fullscreen=classic]) .is-inner:not(.immersive) .wallpaper:has(.wallpaper-cover):not(.post-lead *) {
+    display: block; height: 40svh;
+  }
+  :root:is([data-wall=banner],[data-wall=fullscreen][data-fullscreen=classic]) .is-inner:not(.immersive) .wallpaper:has(.wallpaper-cover) ~ #main-grid {
+    margin-top: max(1rem,calc(40svh - 7rem));
+  }
+  .post-lead-inner { gap: 1rem; min-height: max(19rem,calc(56svh - 4.5rem)); padding-block: 2.5rem 2rem; }
+}
+@media (max-width:767px) {
+  .post-lead-grid { padding-inline: 1.5rem; }
+}
+@container (max-width:38rem) {
+  .post-lead-path,.post-lead-meta,.post-lead-tags { font-size: .85rem; gap: .5rem; }
+  .post-lead :is(a,.post-lead-meta > span) { padding-inline: .67rem; }
+  .post-lead-tags { margin-top: -.4rem; }
+}
+/* A visitor can disable the wallpaper or enter reader mode without reloading. */
+[data-wall=none] .post-lead,.immersive .post-lead { color: var(--ink); text-shadow: none; }
+:is([data-wall=none],.immersive) .post-lead .post-lead-inner {
+  grid-area: 1 / 1 / 2 / -1; justify-self: center;
+  min-height: 0; padding: 2rem 1.5rem; gap: 1rem; width: min(100%,46rem);
+}
+:is([data-wall=none],.immersive) .post-lead h1 { font-size: 2.25rem; }
+:is([data-wall=none],.immersive) .post-lead p { color: var(--subtle); }
+:is([data-wall=none],.immersive) .post-lead :is(a:not(:hover),.post-lead-meta > span) {
+  color: var(--btn-content); background: var(--btn-regular-bg); border-color: transparent;
+}
+@media print {
+  .post-lead { color: black; text-shadow: none; }
+  .post-lead::after { display: none; }
+  .post-lead-inner { min-height: 0; width: 100%; padding: 1rem 0; }
+  .post-lead p { color: inherit; }
+}

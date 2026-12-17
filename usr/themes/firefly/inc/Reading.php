@@ -88,6 +88,8 @@ final class Reading
 
     private static function decorate(string $html): string
     {
+        $pictures = function_exists('ff_capabilities') ? (ff_capabilities()['articlePictures'] ?? null) : null;
+        if (is_callable($pictures)) $html = $pictures($html);
         return TableMarkup::wrap(ImageReferrer::content($html));
     }
 

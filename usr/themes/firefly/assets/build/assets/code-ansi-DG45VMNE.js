@@ -1,1 +1,0 @@
-import{a as n}from"./code-syntax-Cgp3_i0n.js";import{t as i,f as m}from"./index-CsFDrQS8.js";import"./main-Mz_dl36X.js";function p(t){const o=i(n.light,t),r=i(n.dark,t);return o.map((s,e)=>s.map((a,f)=>m({content:a.content,variants:{light:a,dark:r[e][f]}},["light","dark"],"--ff-code-",!1)))}export{p as ansiTokens};

@@ -105,7 +105,7 @@ export function lightbox(body,scope) {
   let draggedThumbnails = [];
 
   function imageSource(img) {
-    return img===cover ? img.src : img.currentSrc || img.src;
+    return img===cover || img.closest('picture.ff-attachment') ? img.src : img.currentSrc || img.src;
   }
 
   function fittedWidth(image,width,height) {

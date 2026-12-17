@@ -10,6 +10,30 @@ if (!defined('__TYPECHO_ROOT_DIR__')) exit;
 
 final class Cover
 {
+    private static function enabled($entry, string $field, string $setting, string $default): bool
+    {
+        $value = ff_field($entry,$field);
+        return $value==='on' || ($value!=='off' && ff_opt($setting,$default)==='on');
+    }
+
+    public static function detail($entry, bool $asWallpaper = false): array
+    {
+        if (!$entry->is('single') || $entry->hidden || !self::enabled($entry,'ff_cover_in_post','ffCoverInPost','on')) return [];
+        $replace = (ff_opt('ffWallpaper','banner')!=='none' || Wallpaper::visitorCan('ffWallpaperAccess'))
+            && self::enabled($entry,'ff_cover_wallpaper','ffCoverWallpaper','off');
+        return $replace===$asWallpaper ? self::sources($entry,false,true) : [];
+    }
+
+    public static function wallHeading($entry): bool
+    {
+        if (!$entry->is('post') || $entry->hidden) return false;
+        return match (ff_opt('ffCoverOverlay','off')) {
+            'wallpaper' => ff_opt('ffWallpaper','banner')!=='none' || Wallpaper::visitorCan('ffWallpaperAccess'),
+            'on' => (bool)self::detail($entry,asWallpaper:true),
+            default => false,
+        };
+    }
+
     public static function published($entry): bool
     {
         return !$entry->hidden && in_array($entry->type,['post','page'],true) && $entry->status==='publish'
@@ -123,6 +147,11 @@ final class Cover
 
     private static function media($entry, string $original): ?array
     {
+        $lookup = ff_capabilities()['pictures'] ?? null;
+        if ($entry && self::published($entry) && ff_opt('ffMediaVariants','on')==='on' && is_callable($lookup)) {
+            $picture = $lookup([$original])[$original] ?? null;
+            if ($picture && ff_opt('ffMediaLibrary','off')==='on') return $picture;
+        }
         $provider = ff_capabilities()['media'] ?? null;
         if (!$entry || !is_callable($provider) || !self::published($entry) || ff_opt('ffMediaVariants','on')!=='on'
             || !preg_match('/^attachment:([1-9][0-9]{0,9})$/D',ff_field($entry,'ff_cover'),$match)) return null;

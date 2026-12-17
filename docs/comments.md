@@ -1,6 +1,6 @@
 # Typecho 评论设置建议
 
-适用于 Typecho 1.3.0 和 Typecho-Firefly 1.0.7。以下是公开个人博客的推荐值。升级主题不会修改 Typecho 的全局评论设置。
+适用于 Typecho 1.3.0 和 Typecho-Firefly 2.0.0。以下是公开个人博客的推荐值。升级主题不会修改 Typecho 的全局评论设置。
 
 ## 先检查三个位置
 

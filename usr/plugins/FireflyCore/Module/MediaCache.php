@@ -85,17 +85,24 @@ final class MediaCache
         $path = self::remember($key,'lqip',static function (string $path) use ($source): bool {
             $original = self::decode($source,2,2);
             if (!$original) return false;
-            $sample = imagecreatetruecolor(2,2);
-            imagealphablending($sample,false);
-            if (!imagecopyresampled($sample,$original,0,0,0,0,2,2,imagesx($original),imagesy($original))) return false;
-            $palette = '';
-            foreach ([[0,0],[1,0],[1,1]] as [$x,$y]) {
-                $palette .= sprintf('%06x',imagecolorat($sample,$x,$y) & 0xffffff);
-            }
+            $palette = self::palette($original);
+            if (!$palette) return false;
             return @file_put_contents($path,$palette)===18;
         });
         $palette = $path ? @file_get_contents($path,false,null,0,19) : false;
         return is_string($palette) && preg_match('/^[a-f0-9]{18}$/D',$palette) ? $palette : null;
+    }
+
+    public static function palette(\GdImage $original): ?string
+    {
+        $sample = imagecreatetruecolor(2,2);
+        imagealphablending($sample,false);
+        if (!imagecopyresampled($sample,$original,0,0,0,0,2,2,imagesx($original),imagesy($original))) return null;
+        $palette = '';
+        foreach ([[0,0],[1,0],[1,1]] as [$x,$y]) {
+            $palette .= sprintf('%06x',imagecolorat($sample,$x,$y) & 0xffffff);
+        }
+        return $palette;
     }
 
     public static function decode(array $source,int $width,int $height): ?\GdImage

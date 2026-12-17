@@ -2,10 +2,10 @@
 if (!defined('__TYPECHO_ROOT_DIR__')) exit;
 require_once __DIR__.'/../inc/Reading.php';
 use FireflyTheme\BannerIcons;
+use FireflyTheme\Cover;
 
-$coverMode = ff_field($this,'ff_cover_in_post');
-$cover = $coverMode==='on' || ($coverMode!=='off' && ff_opt('ffCoverInPost','on')==='on')
-    ? \FireflyTheme\Cover::sources($this,false,true) : [];
+$cover = Cover::detail($this);
+$wallHeading = Cover::wallHeading($this);
 $coverOverlay = $cover && $this->is('post') && ff_opt('ffCoverOverlay','off')==='on';
 $immersive = !$this->hidden && ff_opt('ffImmersive','on')==='on';
 $showToc = \FireflyTheme\Sidebar::tocEnabled($this);
@@ -37,7 +37,7 @@ $hasEntry = !$standalonePanel || trim((string)$this->text) !== '' || $cover || $
 <?php if ($hasEntry): ?>
 <article class="<?= $taxonomy ? 'entry entry-taxonomy' : 'card-base entry' ?><?= $this->is('post') ? ' entry-post' : '' ?><?= $directory ? ' entry-directory' : ($this->template === 'about.php' ? ' entry-about' : '') ?><?= $guestbook ? ' entry-guestbook' : '' ?>"<?= $lang !== '' ? ' lang="'.ff_e($lang).'"' : '' ?>>
 <div class="entry-inner">
-<?php if ($coverOverlay): require __DIR__.'/entry-cover.php'; else: ?>
+<?php if ($coverOverlay): require __DIR__.'/entry-cover.php'; elseif (!$wallHeading): ?>
 <?php if ($this->is('post') && !$this->hidden):
     [$words,$minutes] = ff_reading_stats($this); ?>
 <small class="entry-stats byline">
@@ -60,7 +60,7 @@ elseif ($taxonomy):
 elseif (!$standalonePanel): ?><h1><?= ff_e(\FireflyTheme\Navigation::pageHeading($this)) ?></h1><?php endif; ?>
 <?php endif; ?>
 <?php if ($this->hidden): $this->content(); else: ?>
-<?php if ($this->is('post') && !$coverOverlay):
+<?php if ($this->is('post') && !$coverOverlay && !$wallHeading):
     require __DIR__.'/meta.php';
     if (!$cover): ?><div class="entry-meta-divider" aria-hidden="true"></div><?php endif;
 endif; ?>

@@ -131,7 +131,10 @@ function ff_days(int $days, string $key): string
 
 function ff_url($input): string
 {
-    return \FireflyTheme\Pages::url($input);
+    $url = \FireflyTheme\Pages::url($input);
+    if (!preg_match('~\.(?:jpe?g|png|avif)(?:[?#]|$)~i',$url) || defined('__TYPECHO_ADMIN__')) return $url;
+    $lookup = ff_capabilities()['pictures'] ?? null;
+    return is_callable($lookup) ? ($lookup([$url])[$url]['url'] ?? $url) : $url;
 }
 
 function ff_mailto_address(string $url): string

@@ -5,10 +5,10 @@
   const template=pageData && list.closest('form').querySelector('select[name=template]');
   const groups=template ? [
     ['页面内容','directory_description page_data'],
-    ['封面设置','cover cover_in_post'],
+    ['封面设置','cover cover_in_post cover_wallpaper'],
     ['阅读与搜索','toc lang seo_description']
   ] : [
-    ['封面与摘要','cover cover_in_post excerpt pinned'],
+    ['封面与摘要','cover cover_in_post cover_wallpaper excerpt pinned'],
     ['系列与标签','series series_order tag_order wiki_path'],
     ['阅读与搜索','toc outdated lang seo_description'],
     ['来源与许可','source_url license_name license_url']

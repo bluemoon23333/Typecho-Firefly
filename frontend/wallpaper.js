@@ -26,6 +26,8 @@ export function enhanceWallpaper(wall,scope) {
   const device = matchMedia('(min-width:1024px)');
   const hero = document.querySelector('.hero');
   const layers = wall.querySelector('.wallpaper-images');
+  // Only the site slideshow persists across routes. The cover belongs to this page.
+  const cover = wall.querySelector('[data-wall-cover]');
   const group = ()=>device.matches ? 'desktop' : 'mobile';
   const absolute = url=>new URL(url,document.baseURI).href;
   const from = list=>JSON.parse(list).map(absolute);
@@ -85,7 +87,7 @@ export function enhanceWallpaper(wall,scope) {
   const available = ()=>groups[group()].filter(src=>!failed.has(src));
   function carouselAvailable() {
     const mode = document.documentElement.dataset.wall;
-    return Boolean(interval) && document.documentElement.dataset.carousel==='on'
+    return !cover?.isConnected && Boolean(interval) && document.documentElement.dataset.carousel==='on'
       && (mode==='banner' || mode==='fullscreen') && !playingVideo && available().length>1;
   }
   function upcoming(direction = 1) {
@@ -160,6 +162,24 @@ export function enhanceWallpaper(wall,scope) {
   }
 
   const currentInitialImage = ()=>device.matches ? desktopImage : mobileImage;
+  if (cover) {
+    const alternatives = JSON.parse(cover.dataset.wallCover);
+    function recoverCover() {
+      if (!cover.isConnected || !cover.complete || cover.naturalWidth) return;
+      const next = alternatives.shift();
+      if (next) {
+        cover.removeAttribute('src');
+        cover.referrerPolicy = imageReferrerPolicy(next);
+        cover.src = next;
+      } else {
+        cover.parentElement.remove();
+        checkInitialSource();
+        schedule();
+      }
+    }
+    scope.listen(cover,'error',recoverCover);
+    recoverCover();
+  }
   function recoverInitial() {
     if (active !== initialLayer) return false;
     const src = initial[group()];
@@ -173,7 +193,7 @@ export function enhanceWallpaper(wall,scope) {
   }
   function checkInitialSource() {
     clearTimeout(initialCheck);
-    if (active!==initialLayer || document.hidden || !wall.clientHeight) return;
+    if (cover?.isConnected || active!==initialLayer || document.hidden || !wall.clientHeight) return;
     const image = currentInitialImage();
     if (image.currentSrc===initial[group()] && image.complete) {
       recoverInitial();
@@ -235,7 +255,8 @@ export function enhanceWallpaper(wall,scope) {
   if (hero) {
     let swipeStart;
     scope.listen(hero,'touchstart',event=>{
-      swipeStart = canInteract() && event.touches.length===1 && !isControl(event.target) ? event.changedTouches[0] : null;
+      swipeStart = canInteract() && event.touches.length===1 && !isControl(event.target)
+        && !event.target.closest('.post-stack') ? event.changedTouches[0] : null;
     },{passive:true});
     scope.listen(hero,'touchcancel',()=>{ swipeStart = null; },{passive:true});
     scope.listen(hero,'touchend',event=>{
@@ -283,8 +304,8 @@ export function enhanceWallpaper(wall,scope) {
 
 export function enhanceFullscreen(wall,scope) {
   const hero = document.querySelector('.hero');
-  const title = hero?.querySelector('.hero-text');
-  if (!title) return;
+  const title = hero?.querySelector('.hero-feature, .hero-text');
+  if (!title && !wall.closest('.post-lead')) return;
   let frame = 0;
   let oldBlur = -1;
   function paint() {
@@ -298,7 +319,7 @@ export function enhanceFullscreen(wall,scope) {
       wall.style.setProperty('--wall-current-blur',blur+'px');
       oldBlur = blur;
     }
-    title.style.setProperty('--wall-title-opacity',motion.matches ? '1' : String(Math.max(0,1-y/(innerHeight*.5))));
+    title?.style.setProperty('--wall-title-opacity',motion.matches ? '1' : String(Math.max(0,1-y/(innerHeight*.5))));
   }
   function schedule() {
     if (!frame) frame = requestAnimationFrame(paint);

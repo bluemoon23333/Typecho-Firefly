@@ -1,6 +1,8 @@
 import { enhanceAppearance } from './appearance-panel.js';
 import './palette.styl';
 import './site.css';
+import './post-stack.css';
+import './post-lead.css';
 import './comments.css';
 import { installNavigation } from './partial-navigation.js';
 import './directories.css';
@@ -14,7 +16,7 @@ import { enhanceShare } from './share.js';
 import { enhanceComments } from './comments.js';
 import { createPageScope } from './page-scope.js';
 import { enhanceImageReferrers } from './image-referrer.js';
-import { centerCategory } from './category-bar.js';
+import { centerCategory, enhanceLinkScroll } from './category-bar.js';
 import { sortTaxonomies } from './taxonomy-index.js';
 
 let scope;
@@ -46,6 +48,8 @@ function mountPage({scrollToInitialAnchor = true, categoryScrollLeft = 0, routeG
   });
   const subtitle = document.querySelector('[data-banner-typewriter]');
   if (subtitle) load(import('./typewriter.js'),({enhanceTypewriter})=>enhanceTypewriter(subtitle,page));
+  const stack = document.querySelector('.post-stack');
+  if (stack) load(import('./post-stack.js'),({enhancePostStack})=>enhancePostStack(stack,page));
   const appearance = window.fireflyAppearance;
   syncBrowserColor();
   enhanceAppearance(appearance,page);
@@ -87,29 +91,12 @@ function mountPage({scrollToInitialAnchor = true, categoryScrollLeft = 0, routeG
     });
     updateArrowPosition();
   }
+  const tagScroll = document.querySelector('.post-tag-scroll');
+  if (tagScroll) enhanceLinkScroll(tagScroll,page);
   const categoryScroll = document.querySelector('.category-scroll');
   if (categoryScroll) {
-    const area = categoryScroll.parentElement;
-    const syncEdges = () => {
-      const maximum = categoryScroll.scrollWidth - categoryScroll.clientWidth;
-      area.toggleAttribute('data-overflow',maximum > 1);
-      area.toggleAttribute('data-left',categoryScroll.scrollLeft > 1);
-      area.toggleAttribute('data-right',categoryScroll.scrollLeft < maximum - 1);
-      categoryScroll.tabIndex = maximum > 1 ? 0 : -1;
-    };
-    page.listen(categoryScroll,'scroll',syncEdges,{passive:true});
-    page.observe(new ResizeObserver(syncEdges),categoryScroll);
-    page.listen(categoryScroll,'wheel',event => {
-      if (event.ctrlKey || Math.abs(event.deltaX) >= Math.abs(event.deltaY)) return;
-      const scale = event.deltaMode===1 ? 16 : event.deltaMode===2 ? categoryScroll.clientWidth : 1;
-      const before = categoryScroll.scrollLeft;
-      const maximum = categoryScroll.scrollWidth - categoryScroll.clientWidth;
-      if (event.deltaY < 0 ? before<=1 : before>=maximum-1) return;
-      categoryScroll.scrollLeft = Math.max(0,Math.min(maximum,before+event.deltaY*scale));
-      if (before !== categoryScroll.scrollLeft) event.preventDefault();
-    },{passive:false});
     categoryScroll.scrollLeft = categoryScrollLeft;
-    const active = area.closest('.category-bar').querySelector('[aria-current],[data-post-category],[data-category-filter]');
+    const active = categoryScroll.closest('.category-bar').querySelector('[aria-current],[data-post-category],[data-category-filter]');
     if (active) {
       const banner = document.documentElement.dataset.wall==='banner';
       const bannerDelay = innerWidth<1024 && banner && !active.matches('.category-home');
@@ -131,7 +118,7 @@ function mountPage({scrollToInitialAnchor = true, categoryScrollLeft = 0, routeG
         });
       }
     }
-    syncEdges();
+    enhanceLinkScroll(categoryScroll,page);
   }
   sortTaxonomies();
   for (const preview of document.querySelectorAll('.taxonomy-preview')) {

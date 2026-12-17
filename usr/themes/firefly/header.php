@@ -197,13 +197,20 @@ $modeIcon = static fn($mode)=>\FireflyTheme\BannerIcons::render('material-symbol
 <div data-sakura-effect data-swup-persist="ff-sakura" data-petal-src="<?= ff_e(ff_asset('sakura.png')) ?>" data-petal-count="<?= Wallpaper::number('ffSakuraCount',21,1,60) ?>"
      data-petal-options="<?= ff_e(json_encode($petals,JSON_THROW_ON_ERROR)) ?>" style="z-index:<?= $petals['zIndex'] ?>" aria-hidden="true"></div>
 <?php endif; ?>
-<?php if ($hasWall) $this->need('partials/wallpaper.php'); ?>
+<?php $wallHeading = \FireflyTheme\Cover::wallHeading($this);
+if ($wallHeading) $this->need('partials/post-lead.php');
+elseif ($hasWall) $this->need('partials/wallpaper.php'); ?>
 <?php if ($home && ($allowWall || in_array($wall,['banner','fullscreen'],true))): ?>
-<section class="hero"><div class="hero-text">
+<?php $showStack = ($wall==='fullscreen' || $allowWall) && ff_opt('ffFullscreenPosts','off')==='on'; ?>
+<section class="hero">
+<?php if ($showStack): ?><div class="hero-feature"><?php endif; ?>
+<div class="hero-text">
 <h1><?= ff_e(ff_opt('ffBannerTitle',$site->title)) ?></h1>
 <?php $this->need('partials/banner-subtitle.php'); ?>
 <?php if (ff_opt('ffBannerLinksEnabled','on')==='on') $this->need('partials/banner-links.php'); ?>
-</div><?php if (ff_opt('ffWallpaperCarousel','off')==='on' || Wallpaper::visitorCan('ffCarouselAccess')): ?>
+</div>
+<?php if ($showStack): $this->need('partials/post-stack.php'); ?></div><?php endif; ?>
+<?php if (ff_opt('ffWallpaperCarousel','off')==='on' || Wallpaper::visitorCan('ffCarouselAccess')): ?>
 <div class="wall-controls" data-wall-controls hidden role="group" aria-label="<?= ff_e(ff_t('wallpaperCarousel')) ?>">
 <button type="button" data-wall-prev aria-label="<?= ff_e(ff_t('dynamicPreviousImage')) ?>">‹</button>
 <button type="button" data-wall-pause data-play="<?= ff_e(ff_t('musicPlay')) ?>" data-pause="<?= ff_e(ff_t('musicPause')) ?>"><?= ff_e(ff_t('musicPause')) ?></button>
@@ -212,7 +219,7 @@ $modeIcon = static fn($mode)=>\FireflyTheme\BannerIcons::render('material-symbol
 <a class="hero-down" href="#main-grid" aria-label="<?= ff_e(ff_t('postList')) ?>"><?= \FireflyTheme\BannerIcons::render('material-symbols:keyboard-arrow-down-rounded') ?></a>
 <?php endif; ?></section>
 <?php endif; ?>
-<?php if (!$home && ($allowWall || $wall==='banner' || $classic || ($allowFullscreen && $wall==='fullscreen'))):
+<?php if (!$home && !$wallHeading && ($allowWall || $wall==='banner' || $classic || ($allowFullscreen && $wall==='fullscreen'))):
     if ($this->is('post')) {
         if (\FireflyTheme\Cover::published($this)) $this->need('partials/banner-post.php');
     } elseif (!$this->hidden && $title !== null && $title !== '') {

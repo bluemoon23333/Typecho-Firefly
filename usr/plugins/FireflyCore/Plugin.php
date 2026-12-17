@@ -14,7 +14,7 @@ if (!defined('__TYPECHO_ROOT_DIR__')) exit;
  *
  * @package FireflyCore
  * @author polaris2333
- * @version 1.0.7
+ * @version 2.0.0
  * @link https://blog.polaris2333.top/
  */
 class Plugin implements PluginInterface
@@ -30,6 +30,7 @@ class Plugin implements PluginInterface
             self::SEARCH_SUBMIT=>['/firefly/search/submit/',Module\Search::class],
             Module\CommentExtras::ROUTE=>[Module\CommentExtras::PATH,Module\CommentExtras::class],
             Module\Media::ROUTE=>[Module\Media::PATH,Module\Media::class],
+            Module\MediaAdmin::ROUTE=>[Module\MediaAdmin::PATH,Module\MediaAdmin::class],
             Module\OgImage::ROUTE=>[Module\OgImage::PATH,Module\OgImage::class],
             Module\Repository::ROUTE=>[Module\Repository::PATH,Module\Repository::class],
         ];
@@ -56,6 +57,7 @@ class Plugin implements PluginInterface
             if (!Module\SiteFiles::existing($name,$path)) Helper::addRoute($name,$path,Module\SiteFiles::class,'respond','index');
         }
         \Typecho\Plugin::factory('index.php')->begin_0 = [Module\NativeFeedback::class,'keepContentRouteAvailable'];
+        \Typecho\Plugin::factory('index.php')->begin_5 = [Module\MediaLibrary::class,'redirectLegacy'];
         \Widget\Archive::pluginHandle()->indexHandle = [self::class, 'orderHome'];
         \Widget\Archive::pluginHandle()->singleHandle = [Module\PageSettings::class, 'guard'];
         \Widget\Contents\Page\Edit::pluginHandle()->write = [Module\PageSettings::class, 'validate'];
@@ -66,6 +68,9 @@ class Plugin implements PluginInterface
         \Widget\Comments\Edit::pluginHandle()->finishDelete = [Module\ReplyMail::class,'deleted'];
         \Widget\Upload::pluginHandle()->upload = [Module\Media::class,'warm'];
         \Widget\Upload::pluginHandle()->modify = [Module\Media::class,'warm'];
+        \Widget\Contents\Attachment\Edit::pluginHandle()->finishDelete = [Module\MediaLibrary::class,'deleted'];
+        \Typecho\Plugin::factory('admin/footer.php')->begin = [Module\MediaAdmin::class,'panel'];
+        \Widget\Base\Contents::pluginHandle()->contentEx = [Module\MediaMarkup::class,'aliases'];
     }
 
     public static function orderHome($archive, $select)
@@ -114,6 +119,8 @@ class Plugin implements PluginInterface
         }
         $route = Options::alloc()->routingTable[Module\Media::ROUTE] ?? [];
         if (($route['widget'] ?? '')===Module\Media::class) $capabilities['media'] = [Module\Media::class,'describe'];
+        $capabilities['pictures'] = [Module\MediaLibrary::class,'pictures'];
+        $capabilities['articlePictures'] = [Module\MediaMarkup::class,'render'];
         $route = Options::alloc()->routingTable[Module\OgImage::ROUTE] ?? [];
         if (($route['widget'] ?? '')===Module\OgImage::class) $capabilities['og'] = [Module\OgImage::class,'describe'];
         $route = Options::alloc()->routingTable[Module\Repository::ROUTE] ?? [];

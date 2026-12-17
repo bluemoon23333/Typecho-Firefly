@@ -10,12 +10,13 @@ $hasCarousel = $carousel || Wallpaper::visitorCan('ffCarouselAccess');
 $switchable = Wallpaper::visitorCan('ffWallpaperAccess');
 $hasClassicLayout = $mode==='fullscreen' && (Wallpaper::fullscreenLayout()==='classic' || Wallpaper::visitorCan('ffFullscreenAccess'));
 $images = Wallpaper::images();
+$cover = \FireflyTheme\Cover::detail($this,asWallpaper:true);
 $fallback = ff_asset('meadow.webp');
 $desktop = $images['desktop'][0];
 $mobile = $images['mobile'][0];
 $multiple = count($images['desktop'])>1 || count($images['mobile'])>1;
 $effect = ff_opt('ffWallpaperEffect','zoom');
-$initialLoading = $switchable ? ' loading="lazy"' : '';
+$initialLoading = $switchable || $cover ? ' loading="lazy"' : '';
 $picture = static function (string $desktop,string $mobile) use ($initialLoading): void {
     $desktopPolicy = ImageReferrer::attribute($desktop);
     $mobilePolicy = ImageReferrer::attribute($mobile);
@@ -62,6 +63,12 @@ $picture = static function (string $desktop,string $mobile) use ($initialLoading
 </script>
 <?php endif; ?>
 </div>
+<?php if ($cover): ?>
+<div class="wallpaper-cover">
+<img<?= ImageReferrer::attribute($cover[0]) ?> src="<?= ff_e($cover[0]) ?>" alt="" fetchpriority="high"<?= $switchable ? ' loading="lazy"' : '' ?>
+     data-wall-cover="<?= ff_e(json_encode(array_slice($cover,1),JSON_INVALID_UTF8_SUBSTITUTE)) ?>">
+</div>
+<?php endif; ?>
 <?php if ($videos = Wallpaper::videos()): ?>
 <video class="wallpaper-video" data-wall-video="<?= ff_e(json_encode($videos,JSON_INVALID_UTF8_SUBSTITUTE)) ?>"
        data-video-order="<?= ff_opt('ffWallpaperVideoOrder','order')==='random' ? 'random' : 'order' ?>"

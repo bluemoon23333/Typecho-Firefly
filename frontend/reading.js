@@ -3,6 +3,16 @@ import { enhanceCodeCopy } from './code-copy.js';
 
 export function enhanceReading(scope, reader, session, scrollToInitialAnchor) {
   const body = document.querySelector('[data-read]');
+  for (const photo of body?.querySelectorAll('picture.ff-attachment > img') ?? []) {
+    const fallback = () => {
+      if (!photo.complete || photo.naturalWidth) return;
+      const sources = [...photo.parentElement.querySelectorAll('source')];
+      const failed = sources.findIndex(source=>source.srcset.includes(photo.currentSrc+' '));
+      for (const source of sources.slice(0,failed<0 ? sources.length : failed+1)) source.remove();
+    };
+    scope.listen(photo,'error',fallback);
+    if (photo.complete) fallback();
+  }
   const drawerToggle = document.querySelector('[data-reading-toc]');
   const drawer = drawerToggle && document.getElementById(drawerToggle.getAttribute('aria-controls'));
   const desktop = matchMedia('(min-width:1024px)');

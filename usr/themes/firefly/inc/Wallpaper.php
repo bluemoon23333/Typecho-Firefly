@@ -100,6 +100,7 @@ final class Wallpaper
             $first = Pages::url(ff_opt($primary));
             $rest = self::playlist(ff_opt($list)) ?? [];
             $images[$side] = $first === '' ? $rest : array_values(array_unique(array_merge([$first],$rest)));
+            $images[$side] = array_map('ff_url',$images[$side]);
         }
         if (!$images['desktop'] && !$images['mobile'] && ff_opt('ffPresetWallpaper','off')==='on') {
             $images['mobile'] = [ff_asset(AppearancePreset::MOBILE_ART)];

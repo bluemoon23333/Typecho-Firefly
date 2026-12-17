@@ -16,7 +16,7 @@ final class Media extends Widget
     public const PATH = '/firefly/media/';
     private const WIDTHS = [32,480,828,1280];
 
-    private static function uploads(): ?array
+    public static function uploads(): ?array
     {
         $root = defined('__TYPECHO_UPLOAD_ROOT_DIR__') ? __TYPECHO_UPLOAD_ROOT_DIR__ : __TYPECHO_ROOT_DIR__;
         $base = realpath($root);
@@ -92,7 +92,7 @@ final class Media extends Widget
         return function_exists('imagecreatefromstring') && self::formats()!==[];
     }
 
-    private static function formats(): array
+    public static function formats(): array
     {
         $available = MediaCache::formats();
         $selection = Options::alloc()->ffMediaFormat;
@@ -105,9 +105,11 @@ final class Media extends Widget
         return in_array('webp',$formats,true) ? 'webp' : 'avif';
     }
 
-    private static function quality(): ?int
+    public static function quality(string $format): ?int
     {
-        $quality = filter_var(Options::alloc()->ffMediaQuality,FILTER_VALIDATE_INT,['options'=>['min_range'=>1,'max_range'=>100]]);
+        $options = Options::alloc();
+        $value = $options->{'ffMedia'.ucfirst($format).'Quality'};
+        $quality = filter_var($value ?? ($format==='master' ? null : $options->ffMediaQuality),FILTER_VALIDATE_INT,['options'=>['min_range'=>1,'max_range'=>100]]);
         return $quality===false ? null : $quality;
     }
 
@@ -119,6 +121,10 @@ final class Media extends Widget
 
     public static function warm($attachment): void
     {
+        if (MediaLibrary::enabled()) {
+            MediaLibrary::upload($attachment);
+            return;
+        }
         if (self::enabled() && $attachment->attachment) {
             $metadata = json_encode($attachment->attachment->toArray(),JSON_INVALID_UTF8_SUBSTITUTE);
             if ($metadata!==false) self::warmFile($metadata);
@@ -133,7 +139,7 @@ final class Media extends Widget
         $format = self::previewFormat();
         MediaCache::coverPalette($file);
         MediaCache::variant($file,32,$format);
-        return MediaCache::variant($file,828,$format,self::quality())!==null;
+        return MediaCache::variant($file,828,$format,self::quality($format))!==null;
     }
 
     public static function warmBatch(int $after, int $limit): array
@@ -173,7 +179,7 @@ final class Media extends Widget
             $this->response->setStatus(404);
             return;
         }
-        $variant = in_array($format,self::formats(),true) ? MediaCache::variant($file,$width,$format,$width===32 ? null : self::quality()) : null;
+        $variant = in_array($format,self::formats(),true) ? MediaCache::variant($file,$width,$format,$width===32 ? null : self::quality($format)) : null;
         if (!$variant) {
             if ($width===32) $this->response->setStatus(404);
             else $this->response->setStatus(302)->setHeader('Location',$file['url']);

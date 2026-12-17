@@ -50,7 +50,10 @@ REGEX;
         if ($includeExcerpt) array_push($filters, 'excerpt','excerptEx');
         foreach (['Widget_Abstract_Contents', 'Widget_Base_Contents'] as $handle) {
             foreach ($filters as $filter) {
-                if (!empty($handles[$handle.':'.$filter])) return true;
+                foreach ($handles[$handle.':'.$filter] ?? [] as $callback) {
+                    // Our URL-only contentEx hook is also applied after Firefly's Markdown renderer.
+                    if ($callback!==[\TypechoPlugin\FireflyCore\Module\MediaMarkup::class,'aliases']) return true;
+                }
             }
         }
         return false;
